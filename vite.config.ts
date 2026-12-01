@@ -17,6 +17,10 @@ function copyLibopenmpt(): Plugin {
 
 export default defineConfig({
   base: './',
+  server: {
+    // Amp orb portals proxy the dev server under their own hostname (PUBLIC_URL)
+    allowedHosts: process.env.PUBLIC_URL ? [new URL(process.env.PUBLIC_URL).hostname] : [],
+  },
   build: {
     outDir: 'dist',
     rollupOptions: {
