@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Prepares an Amp orb: Bun toolchain and node_modules from bun.lockb.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+step() { echo "==> $1"; SECONDS=0; }
+done_step() { echo "    done in ${SECONDS}s"; }
+
+step "Ensure Bun"
+if ! command -v bun >/dev/null 2>&1; then
+  curl -fsSL --compressed https://bun.sh/install | bash
+  export PATH="$HOME/.bun/bin:$PATH"
+fi
+bun --version
+done_step
+
+step "Install dependencies (bun install --frozen-lockfile)"
+bun install --frozen-lockfile
+done_step
