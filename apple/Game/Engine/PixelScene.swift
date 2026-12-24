@@ -57,8 +57,10 @@ class PixelScene: SKScene {
   /// One frame. `dt` is in seconds, at most 1/20 s.
   func tick(dt: TimeInterval) {}
 
-  /// A finger went down at this screen point (game pixels, y down). iOS only.
-  func tapBegan(_ x: CGFloat, _ y: CGFloat) {}
+  /// A finger went down at this screen point (game pixels, y down). GameView calls this on iOS.
+  /// Return true when the tap pressed a button or menu item; that finger then never
+  /// counts for the touch pad, however long it stays down.
+  func tapBegan(_ x: CGFloat, _ y: CGFloat) -> Bool { false }
 
   final override func update(_ currentTime: TimeInterval) {
     let dt = lastTime == 0 ? 1.0 / 60 : min(currentTime - lastTime, 0.05)
@@ -66,35 +68,4 @@ class PixelScene: SKScene {
     Controls.shared.poll()
     tick(dt: dt)
   }
-
-  #if os(iOS)
-  override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-    syncTouches(event)
-    for touch in touches {
-      let point = touch.location(in: self)
-      tapBegan(point.x, -point.y)
-    }
-  }
-
-  override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-    syncTouches(event)
-  }
-
-  override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-    syncTouches(event)
-  }
-
-  override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-    syncTouches(event)
-  }
-
-  /// Hands the fingers that are down right now to the touch pad, in screen game pixels.
-  private func syncTouches(_ event: UIEvent?) {
-    let down = (event?.allTouches ?? []).filter { $0.phase != .ended && $0.phase != .cancelled }
-    Controls.shared.touch.points = down.map { touch in
-      let point = touch.location(in: self)
-      return CGPoint(x: point.x, y: -point.y)
-    }
-  }
-  #endif
 }

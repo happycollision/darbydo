@@ -99,6 +99,8 @@ targets:
               - UISceneConfigurationName: Default
                 UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
         GCSupportsControllerUserInteraction: true
+        # Without this the second-generation Siri Remote loses its ring d-pad and centre button.
+        GCSupportsMultipleMicroGamepads: true
         GCSupportedGameControllers:
           - ProfileName: ExtendedGamepad
           - ProfileName: MicroGamepad
@@ -106,6 +108,8 @@ targets:
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "3"
+        # Layered icon and Top Shelf images written by tools/art/tvos.py.
+        ASSETCATALOG_COMPILER_APPICON_NAME: App Icon & Top Shelf Image
 
 schemes:
   DarbyDo-iOS:

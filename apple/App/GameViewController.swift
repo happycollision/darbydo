@@ -9,7 +9,7 @@ import SpriteKit
 import UIKit
 
 final class GameViewController: GCEventViewController, SceneRouter {
-  private let skView = SKView()
+  private let skView = GameView()
   private var metrics = ViewMetrics(width: VIEW.minW, height: VIEW.minH, zoom: 1)
   private var started = false
 
@@ -24,6 +24,7 @@ final class GameViewController: GCEventViewController, SceneRouter {
     #endif
     view.addSubview(skView)
     Assets.preloadAll()
+    Sfx.preload()
   }
 
   override func viewDidLayoutSubviews() {
@@ -82,12 +83,15 @@ final class GameViewController: GCEventViewController, SceneRouter {
     present(TitleScene(metrics: metrics))
     // On the title screen the Apple TV remote's Back button leaves the app, as tvOS expects.
     controllerUserInteractionEnabled = true
+    UIApplication.shared.isIdleTimerDisabled = false
   }
 
   func startGame(_ start: GameStart) {
     present(GameScene(metrics: metrics, start: start))
     // In a level, controller input goes only to the game, so Back can pause instead.
     controllerUserInteractionEnabled = false
+    // Controller input does not reset the screen saver timer, so keep the screen awake in a level.
+    UIApplication.shared.isIdleTimerDisabled = true
   }
 
   private func present(_ scene: PixelScene) {

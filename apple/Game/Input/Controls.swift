@@ -35,21 +35,32 @@ final class Controls {
   static let shared = Controls()
 
   let touch = TouchSource()
-  private var sources: [InputSource] = []
+  /// Controllers, the remote, the keyboard and scripted input.
+  private let hardware: [InputSource] = makeInputSources()
+  private var hardwareDown: [Action: Bool] = [:]
   private var down: [Action: Bool] = [:]
   private var pressed: [Action: Bool] = [:]
+  /// Whether the most recent input was a finger on the screen, not a button or key.
+  private var touchWasLast = false
 
-  private init() {
-    sources = [touch] + makeInputSources()
-  }
+  private init() {}
 
   /// Call once per frame, before reading. PixelScene does this.
   func poll() {
     for action in Action.allCases {
-      let now = sources.contains { $0.isDown(action) }
+      // Ask every source: a source forgets a short press once it has reported it.
+      let hard = hardware.reduce(false) { $1.isDown(action) || $0 }
+      if hard && !(hardwareDown[action] ?? false) { touchWasLast = false }
+      hardwareDown[action] = hard
+      let now = hard || touch.isDown(action)
       pressed[action] = now && !(down[action] ?? false)
       down[action] = now
     }
+  }
+
+  /// A finger went down on the screen. PixelScene calls this.
+  func touchBegan() {
+    touchWasLast = true
   }
 
   func isDown(_ action: Action) -> Bool {
@@ -66,13 +77,15 @@ final class Controls {
     justPressed(.jump) || justPressed(.shoot)
   }
 
-  /// Whether the on-screen buttons should show: on iPhone and iPad while no game
-  /// controller is connected, never on Apple TV.
+  /// Whether the on-screen buttons should show. Never on Apple TV. On iPhone and iPad
+  /// they show while no game controller is connected, and with one connected they
+  /// show from a touch until the controller is used again, so a paired controller
+  /// left in a drawer cannot take the buttons away.
   var showsTouchButtons: Bool {
     #if os(tvOS)
     return false
     #else
-    return DevOptions.shared.forceTouch || !hasGameController()
+    return DevOptions.shared.forceTouch || touchWasLast || !hasGameController()
     #endif
   }
 }
