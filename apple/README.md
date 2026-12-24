@@ -62,4 +62,21 @@ The simulator always reports a connected gamepad, so there the touch buttons app
 
 ## TestFlight
 
-Signing is automatic with team `9BUYLGNR2B`. Archive each scheme and upload it to App Store Connect; the tvOS build needs the tvOS platform added to the app record first. `ITSAppUsesNonExemptEncryption` is already set to false, so builds do not wait on the export compliance question.
+The app record is "Darby Do" (App Store Connect app ID 6851879585) with the iOS and tvOS platforms. Each platform has its own build numbers, and both go to the internal TestFlight group "Family". `ITSAppUsesNonExemptEncryption` is already set to false, so builds do not wait on the export compliance question.
+
+Archive unsigned and let the export step sign and upload. A signed archive fails while the team has no registered devices, because Xcode then cannot make a development profile; the App Store profile that the export uses needs no devices.
+
+```bash
+xcodegen -q
+AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+
+# iPhone and iPad. For Apple TV use -scheme DarbyDo-tvOS and -destination 'generic/platform=tvOS'.
+xcodebuild archive -project DarbyDo.xcodeproj -scheme DarbyDo-iOS -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath build/archives/DarbyDo-iOS.xcarchive \
+  CURRENT_PROJECT_VERSION=<next build number> \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+xcodebuild -exportArchive -archivePath build/archives/DarbyDo-iOS.xcarchive \
+  -exportOptionsPlist export.plist -exportPath build/export-ios $AUTH
+```
+
+`export.plist` holds `method` `app-store-connect`, `destination` `upload`, `signingStyle` `automatic` and `teamID` `9BUYLGNR2B`. Apple allows about 20 uploads per app per day.
