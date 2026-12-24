@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "chiptune3": "^0.8.4",
-    "phaser": "^3.80.1"
+    "phaser": "3.90.0"
   },
   "devDependencies": {
     "typescript": "^5.4.5",

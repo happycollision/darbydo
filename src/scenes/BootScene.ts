@@ -1,116 +1,118 @@
 import Phaser from 'phaser'
+import { BOSS_FRAME, CELL, FONT, HERO_FRAME, SCENE, TEX } from '../config'
+import { CHARACTERS } from '../data/characters'
+import { THEMES, themeTex } from '../data/themes'
+import type { CharacterKey, GameStart, ThemeKey } from '../types'
 
-const BASE_WIDTH = 800
-const BASE_HEIGHT = 600
+const HEROES: CharacterKey[] = ['trilby', 'darby', 'marvin']
+const FONT_CELLS: Record<string, number> = { [TEX.font8]: 8, [TEX.font8o]: 10, [TEX.font16o]: 18 }
+const BAR_W = 96
 
+/** Loads the ui atlas first (for the loading bar), then everything else; registers fonts and global animations. */
 export class BootScene extends Phaser.Scene {
   constructor() {
-    super({ key: 'BootScene' })
+    super(SCENE.boot)
+  }
+
+  preload() {
+    this.load.atlas(TEX.ui, 'assets/sprites/ui.png', 'assets/sprites/ui.json')
   }
 
   create() {
-    const width = BASE_WIDTH
-    const height = BASE_HEIGHT
-
-    // Title
-    this.add.text(width / 2, height / 8, '🦸 DARBY DO! 🦸', {
-      fontSize: '48px',
-      fontFamily: 'Arial Black',
-      color: '#ffffff',
-      stroke: '#000000',
-      strokeThickness: 6,
-    }).setOrigin(0.5)
-
-    // Instructions
-    this.add.text(width / 2, height / 4, 'Choose who to play:', {
-      fontSize: '24px',
-      fontFamily: 'Arial',
-      color: '#ffffff',
-    }).setOrigin(0.5)
-
-    // Trilby button (easiest - no jumping)
-    const trilbyBtn = this.add.rectangle(width / 2, height / 2 - 80, 300, 70, 0x3498db)
-      .setInteractive({ useHandCursor: true })
-    this.add.text(width / 2, height / 2 - 85, '👧 TRILBY', {
-      fontSize: '32px',
-      fontFamily: 'Arial Black',
-      color: '#ffffff',
-      stroke: '#000000',
-      strokeThickness: 4,
-    }).setOrigin(0.5)
-    this.add.text(width / 2, height / 2 - 60, '(no jumping)', {
-      fontSize: '14px',
-      color: '#aaddff',
-    }).setOrigin(0.5)
-
-    // Darby button (easy)
-    const darbyBtn = this.add.rectangle(width / 2, height / 2 + 20, 300, 70, 0x27ae60)
-      .setInteractive({ useHandCursor: true })
-    this.add.text(width / 2, height / 2 + 15, '👦 DARBY', {
-      fontSize: '32px',
-      fontFamily: 'Arial Black',
-      color: '#ffffff',
-      stroke: '#000000',
-      strokeThickness: 4,
-    }).setOrigin(0.5)
-    this.add.text(width / 2, height / 2 + 40, '(easy)', {
-      fontSize: '14px',
-      color: '#aaffaa',
-    }).setOrigin(0.5)
-
-    // Marvin button (hard - original mode)
-    const marvinBtn = this.add.rectangle(width / 2, height / 2 + 120, 300, 70, 0xe74c3c)
-      .setInteractive({ useHandCursor: true })
-    this.add.text(width / 2, height / 2 + 115, '👨 MARVIN', {
-      fontSize: '32px',
-      fontFamily: 'Arial Black',
-      color: '#ffffff',
-      stroke: '#000000',
-      strokeThickness: 4,
-    }).setOrigin(0.5)
-    this.add.text(width / 2, height / 2 + 140, '(hard)', {
-      fontSize: '14px',
-      color: '#ffaaaa',
-    }).setOrigin(0.5)
-
-    // Button hover effects
-    darbyBtn.on('pointerover', () => darbyBtn.setFillStyle(0x2ecc71))
-    darbyBtn.on('pointerout', () => darbyBtn.setFillStyle(0x27ae60))
-    trilbyBtn.on('pointerover', () => trilbyBtn.setFillStyle(0x5dade2))
-    trilbyBtn.on('pointerout', () => trilbyBtn.setFillStyle(0x3498db))
-    marvinBtn.on('pointerover', () => marvinBtn.setFillStyle(0xec7063))
-    marvinBtn.on('pointerout', () => marvinBtn.setFillStyle(0xe74c3c))
-
-    // Start game with selected mode
-    darbyBtn.on('pointerdown', () => {
-      this.scene.start('GameScene', { 
-        letters: ['D', 'A', 'R', 'B', 'Y'], 
-        name: 'DARBY',
-        difficulty: 'easy'
-      })
-    })
-
-    trilbyBtn.on('pointerdown', () => {
-      this.scene.start('GameScene', { 
-        letters: ['T', 'R', 'I', 'L', 'B', 'Y'], 
-        name: 'TRILBY',
-        difficulty: 'noJump'
-      })
-    })
-
-    marvinBtn.on('pointerdown', () => {
-      this.scene.start('GameScene', {
-        letters: ['M', 'A', 'R', 'V', 'I', 'N'],
-        name: 'MARVIN',
-        difficulty: 'hard'
-      })
-    })
-
-    // Music attribution (bottom of screen)
-    this.add.text(width / 2, height - 20, 'Music by Drozerix (Public Domain)', {
-      fontSize: '12px',
-      fontFamily: 'Arial',
-      color: '#888888',
-    }).setOrigin(0.5)
+    const { width, height } = this.scale
+    const x = Math.round((width - BAR_W) / 2)
+    const y = Math.round(height / 2)
+    this.add.image(x - 1, y - 1, TEX.ui, 'px').setOrigin(0).setDisplaySize(BAR_W + 2, 6).setTint(0x5d5d6e)
+    this.add.image(x, y, TEX.ui, 'px').setOrigin(0).setDisplaySize(BAR_W, 4).setTint(0x1a1c2c)
+    const fill = this.add.image(x, y, TEX.ui, 'px').setOrigin(0).setDisplaySize(0, 4).setTint(0xffcd75)
+    this.load.on(Phaser.Loader.Events.PROGRESS, (p: number) => fill.setDisplaySize(Math.round(BAR_W * p), 4))
+    this.load.once(Phaser.Loader.Events.COMPLETE, () => this.finish())
+    this.queueAssets()
+    this.load.start()
   }
+
+  private queueAssets() {
+    const sheet = (key: string, file: string, cell: { w: number; h: number }) =>
+      this.load.spritesheet(key, `assets/sprites/${file}`, { frameWidth: cell.w, frameHeight: cell.h })
+    for (const hero of HEROES) sheet(hero, `${hero}.png`, CELL.hero)
+    sheet(TEX.letterbot, 'letterbot.png', CELL.letterbot)
+    sheet(TEX.gorilla, 'gorilla.png', CELL.gorilla)
+    sheet(TEX.pickups, 'pickups.png', CELL.pickups)
+    sheet(TEX.door, 'door.png', CELL.door)
+    sheet(TEX.poof, 'poof.png', CELL.poof)
+    sheet(TEX.boom, 'boom.png', CELL.boom)
+    this.load.image(TEX.logo, 'assets/sprites/logo.png')
+    for (const key of [TEX.font8, TEX.font8o, TEX.font16o]) this.load.image(key, `assets/fonts/${key}.png`)
+    for (const theme of Object.keys(THEMES) as ThemeKey[]) {
+      const def = THEMES[theme]
+      const tex = themeTex(theme)
+      const dir = `assets/env/${theme}`
+      this.load.image(tex.ground, `${dir}/ground.png`)
+      this.load.spritesheet(tex.platform, `${dir}/platform.png`, { frameWidth: def.platform.pieceW, frameHeight: def.platform.h })
+      this.load.atlas(tex.decor, `${dir}/decor.png`, `${dir}/decor.json`)
+      def.layers.forEach((layer, i) => this.load.image(tex.layer(i), `${dir}/${layer.file}`))
+    }
+  }
+
+  private finish() {
+    this.registerFonts()
+    this.createAnimations()
+    const start = devStart()
+    if (start) this.scene.start(SCENE.game, start)
+    else this.scene.start(SCENE.title)
+  }
+
+  private registerFonts() {
+    for (const key of [FONT.small, FONT.smallOutline, FONT.big]) {
+      const cell = FONT_CELLS[key]
+      const entry = Phaser.GameObjects.RetroFont.Parse(this, {
+        image: key,
+        width: cell,
+        height: cell,
+        chars: Phaser.GameObjects.RetroFont.TEXT_SET1,
+        charsPerRow: 16,
+        'spacing.x': 0,
+        'spacing.y': 0,
+        'offset.x': 0,
+        'offset.y': 0,
+        lineSpacing: 0,
+      })
+      this.cache.bitmapFont.add(key, entry)
+    }
+  }
+
+  private createAnimations() {
+    const a = this.anims
+    const frames = (key: string, list: readonly number[]) => a.generateFrameNumbers(key, { frames: [...list] })
+    const still = (key: string, texture: string, frame: number) => a.create({ key, frames: frames(texture, [frame]) })
+    for (const hero of HEROES) {
+      still(`${hero}-idle`, hero, HERO_FRAME.idle)
+      a.create({ key: `${hero}-run`, frames: frames(hero, HERO_FRAME.run), frameRate: 10, repeat: -1 })
+      still(`${hero}-jump`, hero, HERO_FRAME.jump)
+      still(`${hero}-shoot`, hero, HERO_FRAME.shoot)
+      still(`${hero}-hurt`, hero, HERO_FRAME.hurt)
+    }
+    a.create({ key: 'bot-hover', frames: frames(TEX.letterbot, [0, 1]), frameRate: 4, repeat: -1 })
+    a.create({ key: 'boss-walk', frames: frames(TEX.gorilla, [BOSS_FRAME.walkA, BOSS_FRAME.walkB]), frameRate: 5, repeat: -1 })
+    a.create({ key: 'orb', frames: frames(TEX.pickups, [2, 3]), frameRate: 6, repeat: -1 })
+    a.create({ key: 'poof', frames: a.generateFrameNumbers(TEX.poof), frameRate: 20 })
+    a.create({ key: 'boom', frames: a.generateFrameNumbers(TEX.boom), frameRate: 18 })
+    const ui = (key: string, prefix: string, end: number, frameRate: number, repeat = 0) =>
+      a.create({ key, frames: a.generateFrameNames(TEX.ui, { prefix, start: 0, end }), frameRate, repeat })
+    ui('spark', 'spark_', 2, 20)
+    ui('star', 'star_', 3, 12)
+    ui('star-loop', 'star_', 3, 10, -1)
+    ui('muzzle', 'muzzle_', 1, 24)
+    ui('bullet-enemy', 'bullet_enemy_', 1, 10, -1)
+    ui('bird', 'bird_', 1, 4, -1)
+  }
+}
+
+function devStart(): GameStart | null {
+  const params = new URLSearchParams(window.location.search)
+  const play = params.get('play')
+  if (play !== 'trilby' && play !== 'darby' && play !== 'marvin') return null
+  const max = CHARACTERS[play].levels.length - 1
+  const level = Phaser.Math.Clamp(Number(params.get('level') ?? 0) || 0, 0, max)
+  return { character: play, level }
 }
