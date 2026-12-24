@@ -19,7 +19,8 @@ Phaser 3.90.0 pinned exactly (Phaser 4 was deliberately not adopted; do not upgr
 - `bun run dev` starts the dev server. In an Amp orb, `amp orb services ensure` starts it from `.amp/services.yaml` and prints the portal URL.
 - `bun run build` type-checks (`tsc`) and builds to `dist/`. It must pass with no errors.
 - `./deploy.sh` writes `public/version.json`, builds, and pushes `dist/` to the `gh-pages` branch. Run it only when asked.
-- `./ios/build-web.sh` copies the web build into the iOS shell. See `ios/README.md` for the iOS app; do not repeat it here.
+- `./ios/build-web.sh` copies the web build into the old web-view iOS shell in `ios/`. See `ios/README.md`; do not repeat it here.
+- The native iPhone, iPad and Apple TV apps are in `apple/`; see "Native apps" below.
 
 Dev aids:
 
@@ -100,6 +101,17 @@ Add new numbers as named constants in the same places instead of inline literals
 - Run each tool with `uv run tools/art/<tool>.py` from the repository root. `build.py`, `handmade.py` and `fonts.py` write enlarged previews to `.amp/in/orb-backup/preview/`, and `build.py` also writes `art/out/metrics.json`.
 
 Never hand-edit a file these tools write: everything under `public/assets/`, `src/data/themes.json`, and the iOS app icon. Change the source, the script or the manifest and rebuild; a hand edit is lost on the next run.
+
+## Native apps
+
+`apple/` holds a Swift and SpriteKit port of the game, built as two apps: `DarbyDo-iOS` and `DarbyDo-tvOS`. The web game and the native apps are both maintained. `apple/README.md` covers building, controls, launch arguments for testing and the file layout; do not repeat it here.
+
+- The native files are ports of the web files with the same names (`src/entities/Player.ts` is `apple/Game/Entities/Player.swift`, `src/config.ts` is `apple/Game/Config.swift`, `HudScene.ts` is `UI/Hud.swift`). When you change a rule, a tuning number, a level layout or a hero in one version, make the same change in the other in the same piece of work, and say so if you could not.
+- The native apps bundle `public/assets/` and `src/data/themes.json` directly, so new art reaches them through the art pipeline with no copy step. Sprite cell sizes and frame indices also live in `apple/Game/Config.swift`; change them together with `src/config.ts`.
+- Sound is rendered to files: after changing a recipe in `src/audio/Sfx.ts` or a tune, rerun `tools/audio/render-sfx.sh` or `tools/audio/render-music.sh`. `uv run tools/art/tvos.py` writes the Apple TV icon and Top Shelf images. Never hand-edit `apple/Audio/` or `apple/tvOS/Assets.xcassets/`.
+- The look rules apply: sprites, `BitmapText` and tinted `px` fills only (`makeFill`), whole-pixel positions, no `SKShapeNode`, `SKLabelNode` or smoothing. Game code uses web coordinates (origin top-left, y down) through the helpers in `apple/Game/Engine/`.
+- Every command must be reachable without touch: the Apple TV has only a remote or a controller. The pause menu holds restart, move robots and exit for that reason.
+- Swift does not compile on Linux. Build and run on a Mac with `apple/sim.sh` (in an Amp orb, on the Mac satellite), for both `ios` and `tvos`, and look at screenshots of each state you changed on Apple TV, iPad and iPhone. A game controller, the Siri Remote and multi-touch cannot be exercised in the simulator; say so when a change touches them.
 
 ## Modes
 
