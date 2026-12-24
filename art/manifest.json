@@ -2,38 +2,102 @@
   {
     "name": "darby",
     "src": "art/raw/darby.png",
-    "kind": "row",
-    "frames": 8,
+    "kind": "grid",
+    "scale": 7.4,
+    "cols": 5,
+    "rows": 2,
     "cell": [64, 64],
     "align": "bottom",
     "airborne": [5],
     "anchor": "head",
+    "pinColors": ["#0d1226"],
+    "recolor": [
+      {
+        "from": ["#0d1226"],
+        "to": ["#2a2c3e"],
+        "region": "connected",
+        "near": 1
+      },
+      {
+        "from": ["#fddb73", "#fcbf1a", "#dd8f02", "#c07401", "#6d3c03"],
+        "to": ["#fff6c2", "#f8e27a", "#e0b84a", "#bf9233", "#9c7a2e"],
+        "region": "connected"
+      }
+    ],
+    "touchups": [
+      {
+        "frames": [0, 4],
+        "at": [32, 36],
+        "colors": { "0": "#fcc490", "k": "#040a21" },
+        "grid": ["000000", "0k00k0", "00kk00"]
+      },
+      {
+        "frames": [8],
+        "at": [29, 41],
+        "colors": { "0": "#fcc490", "k": "#040a21" },
+        "grid": ["00000000", "0kk000kk", "000k0k00", "0kk000kk", "00000000", "00.00000"]
+      },
+      {
+        "frames": [8],
+        "rect": [24, 58, 8, 6],
+        "replace": { "#2a2c3e": "#0d1226" }
+      },
+      {
+        "frames": [8],
+        "rect": [30, 53, 6, 1],
+        "replace": { "#1b1918": "#2a2c3e", "#9c7a2e": "#2a2c3e" }
+      }
+    ],
     "maxColors": 16,
     "out": "public/assets/sprites/darby.png"
   },
   {
     "name": "trilby",
     "src": "art/raw/trilby.png",
-    "kind": "row",
-    "scale": 7.0,
-    "frames": 8,
+    "kind": "grid",
+    "scale": 7.4,
+    "cols": 5,
+    "rows": 2,
     "cell": [64, 64],
     "align": "bottom",
     "airborne": [5],
     "anchor": "head",
+    "touchups": [
+      {
+        "frames": [0],
+        "at": [33, 38],
+        "colors": { "0": "#fbbb8f", "k": "#090f1f" },
+        "grid": ["0k00k0", "00kk00"]
+      }
+    ],
     "maxColors": 16,
     "out": "public/assets/sprites/trilby.png"
   },
   {
     "name": "marvin",
     "src": "art/raw/marvin.png",
-    "kind": "row",
-    "scale": 7.7,
-    "frames": 8,
+    "kind": "grid",
+    "scale": 7.4,
+    "cols": 5,
+    "rows": 2,
     "cell": [64, 64],
     "align": "bottom",
     "airborne": [5],
     "anchor": "head",
+    "touchups": [
+      {
+        "frames": [0],
+        "at": [33, 37],
+        "colors": { "0": "#fcc18e", "k": "#070b19" },
+        "grid": ["0k00k0", "00kk00"]
+      },
+      {
+        "frames": [8],
+        "at": [29, 40],
+        "colors": { "0": "#fcc18e", "k": "#070b19" },
+        "grid": ["00000000", "0kk000kk", "000k0k0.", "0kk000kk", "0000000."]
+      }
+    ],
     "maxColors": 16,
     "out": "public/assets/sprites/marvin.png"
   },
@@ -48,8 +112,16 @@
     "anchorColor": "#fdf8e1",
     "anchorFill": true,
     "touchups": [
-      { "frames": [1], "rect": [28, 20, 1, 1], "color": "#f2f8fb" },
-      { "frames": [0, 1], "rect": [26, 19, 2, 3], "color": "#030302" }
+      {
+        "frames": [1],
+        "rect": [28, 20, 1, 1],
+        "color": "#f2f8fb"
+      },
+      {
+        "frames": [0, 1],
+        "rect": [26, 19, 2, 3],
+        "color": "#030302"
+      }
     ],
     "sharedGrid": true,
     "maxColors": 20,
@@ -74,6 +146,7 @@
     "src": "art/raw/pickups.png",
     "kind": "row",
     "frames": 4,
+    "take": [0, 1],
     "cell": [32, 32],
     "align": "center",
     "anchor": "bbox",
@@ -94,20 +167,139 @@
     "maxColors": 24,
     "out": "public/assets/sprites/door.png"
   },
-  {
-    "name": "logo",
-    "src": "art/raw/logo.png",
-    "kind": "single",
-    "maxColors": 16,
-    "out": "public/assets/sprites/logo.png"
-  },
+  { "name": "logo", "src": "art/raw/logo.png", "kind": "single", "maxColors": 16, "out": "public/assets/sprites/logo.png" },
   {
     "name": "icon",
     "src": "art/raw/icon.png",
     "kind": "single",
+    "scale": 25.0,
+    "recolor": [
+      {
+        "from": ["#fddb76", "#fdbe14", "#e59004", "#d27801", "#944a01"],
+        "to": ["#fff6c2", "#f8e27a", "#e0b84a", "#bf9233", "#9c7a2e"],
+        "region": "connected"
+      }
+    ],
     "maxColors": 24,
     "upscale": [1024, 1024],
     "opaque": true,
     "out": "ios/DarbyDo/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
+  },
+  {
+    "name": "darby-blaster",
+    "src": "art/raw/darby-blaster.png",
+    "kind": "grid",
+    "scale": 8.1,
+    "rows": 2,
+    "rowFrames": [4, 4],
+    "take": [0, 1, 2, 3, 5, 6, 7],
+    "cell": [64, 64],
+    "align": "bottom",
+    "airborne": [4],
+    "anchor": "head",
+    "paletteFrom": "darby",
+    "extraColors": 6,
+    "foldToBase": ["#f6cdac"],
+    "maxColors": 22,
+    "out": "public/assets/sprites/darby-blaster.png"
+  },
+  {
+    "name": "darby-slingshot",
+    "src": "art/raw/darby-slingshot.png",
+    "kind": "grid",
+    "scale": 7.8,
+    "rows": 2,
+    "rowFrames": [5, 4],
+    "take": [0, 1, 2, 3, 5, 7, 8],
+    "cell": [64, 64],
+    "align": "bottom",
+    "airborne": [4],
+    "anchor": "head",
+    "paletteFrom": "darby",
+    "extraColors": 6,
+    "foldToBase": ["#f6cdac"],
+    "maxColors": 22,
+    "out": "public/assets/sprites/darby-slingshot.png"
+  },
+  {
+    "name": "marvin-blaster",
+    "src": "art/raw/marvin-blaster.png",
+    "kind": "grid",
+    "scale": 7.9,
+    "rows": 2,
+    "rowFrames": [4, 4],
+    "take": [0, 1, 2, 3, 5, 6, 7],
+    "cell": [64, 64],
+    "align": "bottom",
+    "airborne": [4],
+    "anchor": "head",
+    "paletteFrom": "marvin",
+    "extraColors": 6,
+    "maxColors": 22,
+    "out": "public/assets/sprites/marvin-blaster.png"
+  },
+  {
+    "name": "marvin-slingshot",
+    "src": "art/raw/marvin-slingshot.png",
+    "kind": "grid",
+    "scale": 7.4,
+    "rows": 2,
+    "rowFrames": [4, 4],
+    "take": [0, 1, 2, 3, 4, 6, 7],
+    "cell": [64, 64],
+    "align": "bottom",
+    "airborne": [4],
+    "anchor": "head",
+    "paletteFrom": "marvin",
+    "extraColors": 6,
+    "maxColors": 22,
+    "out": "public/assets/sprites/marvin-slingshot.png"
+  },
+  {
+    "name": "trilby-blaster",
+    "src": "art/raw/trilby-blaster.png",
+    "kind": "grid",
+    "scale": 8.2,
+    "rows": 2,
+    "rowFrames": [4, 3],
+    "take": [0, 1, 2, 3, 4, 5, 6],
+    "cell": [64, 64],
+    "align": "bottom",
+    "airborne": [4],
+    "anchor": "head",
+    "paletteFrom": "trilby",
+    "extraColors": 6,
+    "maxColors": 22,
+    "out": "public/assets/sprites/trilby-blaster.png"
+  },
+  {
+    "name": "trilby-slingshot",
+    "src": "art/raw/trilby-slingshot.png",
+    "kind": "grid",
+    "scale": 7.6,
+    "rows": 2,
+    "rowFrames": [4, 3],
+    "take": [0, 1, 2, 3, 4, 5, 6],
+    "cell": [64, 64],
+    "align": "bottom",
+    "airborne": [4],
+    "anchor": "head",
+    "paletteFrom": "trilby",
+    "extraColors": 6,
+    "foldToBase": ["#fba485"],
+    "maxColors": 22,
+    "out": "public/assets/sprites/trilby-slingshot.png"
+  },
+  {
+    "name": "weapons",
+    "src": "art/raw/weapons.png",
+    "kind": "row",
+    "frames": 2,
+    "cell": [32, 32],
+    "align": "center",
+    "anchor": "bbox",
+    "scale": 22.0,
+    "maxColors": 16,
+    "out": "public/assets/sprites/weapons.png"
   }
 ]

@@ -30,8 +30,16 @@ sharedGrid (one grid for all frames so redrawn copies line up exactly),
 unifyBelow N (copy frame 0 over differences smaller than N px, for redrawn
 copies), anchorFill (paint the anchor-colour rectangle flat), touchups (hand pixel
 fixes: [{"frames": [i..], "rect": [x, y, w, h], "color": "#rrggbb"}] in cell
-coordinates; re-check them whenever the source or scale changes),
-upscale [w, h] + opaque (integer nearest upscale to an exact size, RGB out).
+coordinates; re-check them whenever the source or scale changes; a
+{"at": [x, y], "grid": [...], "colors": {...}} form draws small pixel grids;
+{"rect": [...], "replace": {"#a": "#b"}} swaps colours inside a rectangle),
+pinColors [hex] (palette entries k-means may not merge away), recolor
+[{from, to, region: "all" | "connected", near}] (see recolor()),
+upscale [w, h] + opaque (integer nearest upscale to an exact size, RGB out),
+rowFrames [n per row] (grid rows with different pose counts), take [indices]
+(keep these source poses, reading order), paletteFrom "name" + extraColors N
+(reuse a built sheet's palette and recolor rules; only N new colours allowed;
+foldToBase [hex] names extras that are body colours, folded onto the base).
 """
 from __future__ import annotations
 
@@ -387,6 +395,10 @@ def snap_sheet(rgba: np.ndarray, entry: dict) -> tuple[list[list[Block]], np.nda
             pal = np.delete(pal, j if (own == i).sum() >= (own == j).sum() else i, 0)
         return pal
 
+    # pinned colours (e.g. a black shirt next to a navy outline) are kept as
+    # their own entries even when k-means would merge them with a neighbour
+    pins = np.array([hex_rgb(h) for h in entry.get("pinColors", [])], np.uint8).reshape(-1, 3)
+    k -= len(pins)
     # merged entries free palette slots; spend them on more clusters
     kk, palette = k, make_palette(k)
     while len(palette) < k and kk < k + 8 and kk < len(uniq):
@@ -395,6 +407,24 @@ def snap_sheet(rgba: np.ndarray, entry: dict) -> tuple[list[list[Block]], np.nda
         if len(cand) > k:
             break
         palette = cand
+    palette = np.concatenate([palette, pins]).astype(np.uint8)
+    if entry.get("_baseSourcePalette"):
+        # paletteFrom: reuse the base sheet's palette exactly; only colours the
+        # base cannot represent (dE > 12, e.g. a weapon) get extraColors new slots
+        base = np.array([hex_rgb(h) for h in entry["_baseSourcePalette"]], np.uint8)
+        base_lab = srgb_to_lab(base)
+        far = np.sqrt(((lab[:, None] - base_lab[None]) ** 2).sum(-1)).min(1) > 12
+        extra = np.zeros((0, 3), np.uint8)
+        n_extra = int(entry.get("extraColors", 6))
+        if far.any() and n_extra:
+            c = kmeans(lab[far], min(n_extra, int(far.sum())), weights=wts[far])
+            asg = np.argmin(((slab[:, None] - c[None]) ** 2).sum(-1), 1)
+            sfar = np.sqrt(((slab[:, None] - base_lab[None]) ** 2).sum(-1)).min(1) > 12
+            extra = np.array([np.median(samples[(asg == j) & sfar], 0) for j in range(len(c))
+                              if ((asg == j) & sfar).any()]).round().astype(np.uint8).reshape(-1, 3)
+        palette = np.concatenate([base, extra]).astype(np.uint8)
+        entry["_extraColors"] = ["#%02x%02x%02x" % tuple(v) for v in extra]
+    entry["_sourcePalette"] = ["#%02x%02x%02x" % tuple(v) for v in palette]
     pal_lab = srgb_to_lab(palette)
 
     # vote per cell
@@ -564,11 +594,39 @@ def feet_centroid_x(nat: np.ndarray) -> float:
     return xs.mean() + 0.5
 
 
-def head_centroid_x(nat: np.ndarray) -> float:
-    h = nat.shape[0]
-    top = nat[: max(1, int(round(h * 0.45)))] >= 0
-    ys, xs = np.nonzero(top)
-    return xs.mean() + 0.5
+def head_centroid_x(nat: np.ndarray, band: int) -> float:
+    """Centroid x of the head. The frame is opened with a square about 0.4 of
+    `band` wide so thin limbs (raised fists, an arm stretched forward) drop
+    out; then the largest blob in the `band` rows below the top of what is
+    left. `band` is
+    the same for every frame of a sheet, so a short (sitting) frame is
+    measured over the same body part as a standing one."""
+    full = nat >= 0
+    k = max(3, int(round(band * 0.4)) | 1)
+    h, w = full.shape
+    p = k // 2
+    # opening = erosion then dilation with a k x k square
+    P = np.pad(full, p, constant_values=False)
+    ero = np.ones_like(full)
+    for dy in range(k):
+        for dx in range(k):
+            ero &= P[dy : dy + h, dx : dx + w]
+    P = np.pad(ero, p, constant_values=False)
+    opened = np.zeros_like(full)
+    for dy in range(k):
+        for dx in range(k):
+            opened |= P[dy : dy + h, dx : dx + w]
+    opened &= full
+    rows = np.flatnonzero(opened.any(1))
+    if len(rows) == 0:
+        ys, xs = np.nonzero(full[: max(1, band)])
+        return xs.mean() + 0.5
+    # the band starts at the top of the head, not at a fist raised above it
+    region = np.zeros_like(opened)
+    region[rows[0] : rows[0] + band] = opened[rows[0] : rows[0] + band]
+    comps = components(region)
+    ys, xs = zip(*max(comps, key=len))
+    return float(np.mean(xs)) + 0.5
 
 
 def components(mask: np.ndarray) -> list[list[tuple[int, int]]]:
@@ -592,6 +650,87 @@ def components(mask: np.ndarray) -> list[list[tuple[int, int]]]:
                         stack.append((ny, nx))
         out.append(pts)
     return out
+
+
+def recolor(frames: list[np.ndarray], palette: np.ndarray, rules: list[dict]) -> tuple[np.ndarray, list[str]]:
+    """Replace palette colours after snapping, optionally only in one region.
+
+    Rule keys:
+      from   source colours (hex); each picks its nearest palette entry
+      to     target colours (hex), lightest first. The source entries are
+             sorted by lightness and mapped in order; with more sources than
+             targets, targets are interpolated in Lab so no source tone is
+             left over.
+      region "all" (default), or "connected": per frame, the largest
+             8-connected blob of `from` colours plus every other blob of
+             them within `near` px (default 2) of it, chained. Hair broken up
+             by strand lines stays one region; a separate same-coloured
+             shape (a shirt emblem, a sparkle) is left alone.
+    New colours are appended to the palette. Edits frames in place."""
+    notes = []
+    for rule in rules:
+        src = sorted({nearest_index(palette, h) for h in rule["from"]}, key=lambda i: -srgb_to_lab(palette[i])[0])
+        to_lab = srgb_to_lab(np.array([hex_rgb(h) for h in rule["to"]]))
+        n = len(src)
+        if n <= len(to_lab):
+            tgt_lab = to_lab[:n]
+        else:  # interpolate along the target ramp
+            t = np.linspace(0, len(to_lab) - 1, n)
+            lo = np.floor(t).astype(int)
+            hi = np.minimum(lo + 1, len(to_lab) - 1)
+            tgt_lab = to_lab[lo] + (to_lab[hi] - to_lab[lo]) * (t - lo)[:, None]
+        tgt = np.array([lab_to_srgb(v) for v in tgt_lab], np.uint8)
+        base = len(palette)
+        palette = np.concatenate([palette, tgt])
+        lut = {s_: base + j for j, s_ in enumerate(src)}
+        region = rule.get("region", "all")
+        near = int(rule.get("near", 2))
+        changed = 0
+        for f in frames:
+            m = np.isin(f, src)
+            if region == "connected":
+                comps = sorted(components(m), key=len, reverse=True)
+                keep = np.zeros_like(m)
+                if comps:
+                    for y, x in comps[0]:
+                        keep[y, x] = True
+                    rest = comps[1:]
+                    grew = True
+                    while grew and rest:
+                        grew = False
+                        P = np.pad(keep, near)
+                        zone = np.zeros_like(keep)
+                        for dy in range(2 * near + 1):
+                            for dx in range(2 * near + 1):
+                                zone |= P[dy : dy + keep.shape[0], dx : dx + keep.shape[1]]
+                        for c in list(rest):
+                            if any(zone[y, x] for y, x in c):
+                                for y, x in c:
+                                    keep[y, x] = True
+                                rest.remove(c)
+                                grew = True
+                m &= keep
+            elif region != "all":
+                raise BuildError(f"unknown recolor region {region!r}")
+            for s_, d in lut.items():
+                sel = m & (f == s_)
+                changed += int(sel.sum())
+                f[sel] = d
+        pairs = ", ".join("#%02x%02x%02x->#%02x%02x%02x" % (*palette[s_], *palette[d]) for s_, d in lut.items())
+        notes.append(f"recolor ({region}): {pairs}; {changed} px")
+    return palette, notes
+
+
+def lab_to_srgb(lab: np.ndarray) -> tuple[int, int, int]:
+    L, a, b = lab
+    fy = (L + 16) / 116
+    fx, fz = fy + a / 500, fy - b / 200
+    d = 6 / 29
+    xyz = np.array([f ** 3 if f > d else 3 * d * d * (f - 4 / 29) for f in (fx, fy, fz)]) * np.array([0.95047, 1.0, 1.08883])
+    m = np.array([[3.2406, -1.5372, -0.4986], [-0.9689, 1.8758, 0.0415], [0.0557, -0.2040, 1.0570]])
+    c = m @ xyz
+    c = np.where(c <= 0.0031308, 12.92 * c, 1.055 * np.clip(c, 0, None) ** (1 / 2.4) - 0.055)
+    return tuple(int(v) for v in np.clip(np.round(c * 255), 0, 255))
 
 
 def largest_region(mask: np.ndarray) -> tuple[int, int, int, int] | None:
@@ -674,10 +813,12 @@ def layout(frames: list[np.ndarray], entry: dict, label: str, palette: np.ndarra
             for i in airborne:
                 if i < len(frames):
                     ys[i] = min(max(0, top), ch - frames[i].shape[0])
+    grounded_h = [f.shape[0] for i, f in enumerate(frames) if i not in airborne] or [f.shape[0] for f in frames]
+    band = int(round(np.median(grounded_h) * 0.45))
     out = []
     for i, f in enumerate(frames):
         if anchor == "head":
-            x = int(round(cw / 2 - head_centroid_x(f)))
+            x = int(round(cw / 2 - head_centroid_x(f, band)))
         elif anchor == "feet":
             x = int(round(cw / 2 - feet_centroid_x(f)))
         else:
@@ -731,7 +872,8 @@ def build(entry: dict) -> dict:
     if kind == "row":
         frames = group_row([b for band in bands for b in band], int(entry["frames"]), pitch, name, shared)
     elif kind == "grid":
-        cols, rows = int(entry["cols"]), int(entry["rows"])
+        rows = int(entry["rows"])
+        row_frames = entry.get("rowFrames") or [int(entry["cols"])] * rows
         if len(bands) < rows:
             raise BuildError(
                 f"{name}: need {rows} rows but found {len(bands)} row runs: "
@@ -745,14 +887,60 @@ def build(entry: dict) -> dict:
                 bands[i : i + 2] = [merged]
         frames = []
         for r, band in enumerate(bands):
-            frames += group_row(sorted(band, key=lambda b: b.x0), cols, pitch, f"{name} row {r}", shared)
+            frames += group_row(sorted(band, key=lambda b: b.x0), int(row_frames[r]), pitch, f"{name} row {r}", shared)
     elif kind == "single":
         frames = [compose([b for band in bands for b in band], pitch, shared)]
     else:
         raise BuildError(f"{name}: unknown kind {kind!r}")
 
+    if "take" in entry:
+        # keep only these source poses (reading order), in this order
+        bad = [i for i in entry["take"] if not 0 <= i < len(frames)]
+        if bad:
+            raise BuildError(f"{name}: take indices {bad} out of range, source has {len(frames)} poses")
+        frames = [frames[i] for i in entry["take"]]
+
     if shared:
         frames = trim_union(frames)
+
+    palette, recolor_notes = recolor(frames, palette, entry.get("recolor", []))
+
+    if entry.get("_basePalette"):
+        # paletteFrom: every colour must be one of the base sheet's final colours
+        # or a weapon extra; anything else folds onto the nearest base colour
+        # extras that are really body colours fold too: anything within dE 8 of a
+        # base colour, and anything listed in foldToBase (matched within dE 10)
+        base_lab = srgb_to_lab(np.array([hex_rgb(h) for h in entry["_basePalette"]]))
+        fold_lab = [srgb_to_lab(np.array(hex_rgb(h))) for h in entry.get("foldToBase", [])]
+        weapon = []
+        for h in entry.get("_extraColors", []):
+            v = srgb_to_lab(np.array(hex_rgb(h)))
+            if np.sqrt(((base_lab - v) ** 2).sum(-1)).min() < 8:
+                continue
+            if any(np.sqrt(((f - v) ** 2).sum()) < 10 for f in fold_lab):
+                continue
+            weapon.append(h)
+        entry["_extraColors"] = weapon
+        allowed_hex = entry["_basePalette"] + weapon
+        allowed = [i for i in range(len(palette)) if "#%02x%02x%02x" % tuple(palette[i]) in allowed_hex]
+        base_only = [i for i in allowed if "#%02x%02x%02x" % tuple(palette[i]) in entry["_basePalette"]]
+        extra_idx = [i for i in allowed if i not in base_only]
+        base_only_lab = srgb_to_lab(palette[base_only])
+        for f in frames:
+            for v in np.unique(f[f >= 0]):
+                if v not in allowed:
+                    d = ((base_only_lab - srgb_to_lab(palette[v])) ** 2).sum(-1)
+                    f[f == v] = base_only[int(np.argmin(d))]
+            # weapon colours only on the weapon: small stray blobs of extra
+            # colours on the body fold onto the nearest base colour
+            comps = components(np.isin(f, extra_idx))
+            if comps:
+                keep_min = max(6, 0.2 * max(len(c) for c in comps))
+                for c in comps:
+                    if len(c) < keep_min:
+                        for y, x in c:
+                            d = ((base_only_lab - srgb_to_lab(palette[f[y, x]])) ** 2).sum(-1)
+                            f[y, x] = base_only[int(np.argmin(d))]
 
     if "cell" in entry:
         cw, ch = entry["cell"]
@@ -773,10 +961,29 @@ def build(entry: dict) -> dict:
             r = extras[i]["anchorRect"]
             cellv[r["y"] : r["y"] + r["h"], r["x"] : r["x"] + r["w"]] = nearest_index(palette, entry["anchorColor"])
         for t in entry.get("touchups", []):
-            # hand fixes in cell coordinates: {"frames": [..], "rect": [x, y, w, h], "color": "#rrggbb"}
-            if i in t["frames"]:
+            # hand fixes in cell coordinates, either a flat rectangle
+            #   {"frames": [..], "rect": [x, y, w, h], "color": "#rrggbb"}
+            # or a small pixel grid ('.' leaves the pixel alone, '_' clears it)
+            #   {"frames": [..], "at": [x, y], "grid": ["kk.", ...], "colors": {"k": "#rrggbb"}}
+            if i not in t["frames"]:
+                continue
+            if "rect" in t and "replace" in t:
+                # swap colours only inside the rectangle: {"rect": [..], "replace": {"#from": "#to"}}
+                tx, ty, tw, th = t["rect"]
+                box = cellv[ty : ty + th, tx : tx + tw]
+                for a_, b_ in t["replace"].items():
+                    box[box == nearest_index(palette, a_)] = nearest_index(palette, b_)
+            elif "rect" in t:
                 tx, ty, tw, th = t["rect"]
                 cellv[ty : ty + th, tx : tx + tw] = nearest_index(palette, t["color"])
+            else:
+                tx, ty = t["at"]
+                for gy, row in enumerate(t["grid"]):
+                    for gx, chr_ in enumerate(row):
+                        if chr_ == "_":
+                            cellv[ty + gy, tx + gx] = -1
+                        elif chr_ != ".":
+                            cellv[ty + gy, tx + gx] = nearest_index(palette, t["colors"][chr_])
         ys_, xs_ = np.nonzero(cellv >= 0)
         bbox = {"x": int(xs_.min()), "y": int(ys_.min()),
                 "w": int(xs_.max() - xs_.min() + 1), "h": int(ys_.max() - ys_.min() + 1)}
@@ -794,6 +1001,17 @@ def build(entry: dict) -> dict:
             ys_, xs_ = np.nonzero(cellv >= 0)
             meta_frames[i]["bbox"] = {"x": int(xs_.min()), "y": int(ys_.min()),
                                       "w": int(xs_.max() - xs_.min() + 1), "h": int(ys_.max() - ys_.min() + 1)}
+    # recolours and pinned colours can push the count over maxColors: fold the
+    # least-used colours into their nearest remaining colour until it fits
+    cap = int(entry.get("maxColors", 16))
+    while True:
+        vals, cnt = np.unique(sheet[sheet >= 0], return_counts=True)
+        if len(vals) <= cap:
+            break
+        drop = vals[np.argmin(cnt)]
+        keep = vals[vals != drop]
+        d = ((srgb_to_lab(palette[keep]) - srgb_to_lab(palette[drop])) ** 2).sum(-1)
+        sheet[sheet == drop] = keep[np.argmin(d)]
     used = sorted(set(np.unique(sheet[sheet >= 0]).tolist()))
     img = Image.fromarray(to_rgba(sheet, palette), "RGBA")
     out = ROOT / entry["out"]
@@ -821,7 +1039,7 @@ def build(entry: dict) -> dict:
 
     airborne = set(entry.get("airborne", []))
     grounded_h = [f.shape[0] for i, f in enumerate(frames) if i not in airborne]
-    notes = [notes_upscale] if notes_upscale else []
+    notes = ([notes_upscale] if notes_upscale else []) + recolor_notes
     if entry.get("targetHeight") and max(grounded_h) != entry["targetHeight"]:
         notes.append(f"tallest grounded frame is {max(grounded_h)}px, targetHeight is {entry['targetHeight']}px")
     H, W = rgba.shape[:2]
@@ -831,6 +1049,8 @@ def build(entry: dict) -> dict:
         "cell": [cw, ch],
         "frames": meta_frames,
         "palette": ["#%02x%02x%02x" % tuple(palette[i]) for i in used],
+        "sourcePalette": entry["_sourcePalette"],
+        "extraColors": entry.get("_extraColors", []),
         "colors": len(used),
         "notes": notes,
     }
@@ -852,8 +1072,16 @@ def main(argv: list[str]) -> int:
     METRICS.parent.mkdir(parents=True, exist_ok=True)
     all_metrics = json.loads(METRICS.read_text()) if METRICS.exists() else {}
     failed = False
+    by_name = {e["name"]: e for e in json.loads(MANIFEST.read_text())}
     for e in entries:
         try:
+            if e.get("paletteFrom"):
+                bn = e["paletteFrom"]
+                if bn not in all_metrics or "sourcePalette" not in all_metrics[bn]:
+                    raise BuildError(f"{e['name']}: build {bn} first (paletteFrom)")
+                e = {"recolor": by_name[bn].get("recolor", []), **e,
+                     "_baseSourcePalette": all_metrics[bn]["sourcePalette"],
+                     "_basePalette": all_metrics[bn]["palette"]}
             all_metrics[e["name"]] = build(e)
         except BuildError as err:
             print(f"ERROR {err}", file=sys.stderr)

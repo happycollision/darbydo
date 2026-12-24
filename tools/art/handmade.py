@@ -50,12 +50,19 @@ PAL = {
     "l": "#a7f070",  # lime
     "G": "#38b764",  # green
     "t": "#257179",  # dark teal-green
+    "C": "#2cb8d8",  # darker cyan (laser tail)
+    "O": "#c4522f",  # dark orange (shade on orange)
+    "h": "#f2b46c",  # tan (highlight on wood / nut)
+    "a": "#c8783a",  # nut brown
+    "A": "#8a4a26",  # dark brown (nut shade, cap)
+    "e": "#55301f",  # deep brown (cap texture, stem)
 }
 
 # darker shade of each colour, used for pressed buttons
 DARKER = {"w": "g", "W": "g", "g": "S", "S": "s", "s": "d", "d": "k", "Y": "y", "y": "o",
           "o": "r", "p": "R", "R": "r", "r": "m", "m": "k", "c": "b", "b": "B", "B": "n",
-          "n": "k", "l": "G", "G": "t", "t": "d", "k": "k", ".": "."}
+          "n": "k", "l": "G", "G": "t", "t": "d", "k": "k", ".": ".",
+          "C": "b", "O": "r", "h": "a", "a": "A", "A": "e", "e": "k"}
 
 
 def hex_rgb(h: str) -> tuple[int, int, int]:
@@ -126,6 +133,11 @@ def flip_h(g):
 def rot_ccw(g):  # rotate 90 degrees counter-clockwise (right arrow -> up arrow)
     h, w = len(g), len(g[0])
     return [[g[y][w - 1 - x] for y in range(h)] for x in range(w)]
+
+
+def rot_cw(g):  # rotate 90 degrees clockwise (top -> right)
+    h, w = len(g), len(g[0])
+    return [[g[h - 1 - y][x] for y in range(h)] for x in range(w)]
 
 
 def darker(g):
@@ -236,22 +248,55 @@ def button(size: int, colors: tuple[str, str, str, str], ico: list[list[str]], d
 def sprites() -> dict[str, list[list[str]]]:
     S: dict[str, list[list[str]]] = {}
 
-    # Mega Man style "lemon": white-hot nose on the right, cooler tail on the left
-    S["bullet_player"] = grid("""
-        ..kkkkkk..
-        .koyyYYwk.
-        koyYYwwwwk
-        koyYYwwwwk
-        .koyyYYwk.
-        ..kkkkkk..
-    """)
-    S["bullet_spray"] = grid("""
-        .kkkkkk.
-        kBbccwwk
-        kbcwwwwk
-        kbcwwwwk
-        kBbccwwk
-        .kkkkkk.
+    # thrown acorn: cap on top with a tiny stem, nut pointing down; tumbles clockwise.
+    # Frames 1-3 are frame 0 rotated 90/180/270 degrees, re-shaded by hand so the
+    # light stays top-left; the assert keeps their silhouettes an exact rotation.
+    acorns = [grid(t) for t in ("""
+        ...e...
+        .aeAeA.
+        AeAeAeA
+        eeeeeee
+        .hhaaA.
+        .haaaA.
+        ..aAA..
+    """, """
+        ...ea..
+        .hheAe.
+        haaeeA.
+        aaaeAee
+        aaAeeA.
+        .AAeAe.
+        ...eA..
+    """, """
+        ..haa..
+        .hhaaA.
+        .haaAA.
+        eeeeeee
+        aeAeAeA
+        .AeAeA.
+        ...e...
+    """, """
+        ..ae...
+        .eAehh.
+        .Aeehaa
+        eeAeaaA
+        .eAeaAA
+        .AeeAA.
+        ..Ae...
+    """)]
+    shape = [[ch != "." for ch in row] for row in acorns[0]]
+    for i, a in enumerate(acorns):
+        assert [[ch != "." for ch in row] for row in a] == shape, f"acorn_{i} is not a rotation of acorn_0"
+        shape = rot_cw(shape)
+        S[f"acorn_{i}"] = outline(a)  # 9x9
+
+    # laser bolt flying right: white-hot core, cyan body, darker tail tapering left
+    S["laser"] = grid("""
+        ......kkkkkkk.
+        ..kkkkCcccccck
+        kCCCCccwwwwwwk
+        ..kkkkCcccccck
+        ......kkkkkkk.
     """)
     S["bullet_enemy_0"] = grid("""
         ..kkkk..
@@ -581,6 +626,44 @@ def sprites() -> dict[str, list[list[str]]]:
         kSssssdk
         .kkkkkk.
     """)
+
+    # 12x12 weapon icons for the HUD (10x10 drawings + navy outline)
+    S["icon_acorn"] = outline(grid("""
+        .....e....
+        ...AeAA...
+        .AaAeAeAA.
+        AeAeAeAeAe
+        eeeeeeeeee
+        .hhaaaaaA.
+        .haaaaaaA.
+        ..haaaaA..
+        ...aaaAA..
+        ....aA....
+    """))
+    S["icon_slingshot"] = outline(grid("""
+        ha......ha
+        hrRRRRRRrA
+        ha......hA
+        .ha....hA.
+        ..ha..hA..
+        ...haaA...
+        ....hA....
+        ....hA....
+        ....hA....
+        ....AA....
+    """))
+    S["icon_blaster"] = outline(grid("""
+        .oo.......
+        yyyyyy..Yy
+        ooooooyyYy
+        ooooooooYy
+        OOOOOOOOYy
+        .bbB.O..Yy
+        .bbB......
+        bbB.......
+        bbB.......
+        BB........
+    """))
     S["px"] = grid("w")
     return S
 
