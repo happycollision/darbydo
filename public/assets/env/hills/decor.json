@@ -1,0 +1,174 @@
+{
+  "frames": {
+    "bush": {
+      "frame": {
+        "x": 381,
+        "y": 1,
+        "w": 46,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 46,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 46,
+        "h": 28
+      }
+    },
+    "house": {
+      "frame": {
+        "x": 187,
+        "y": 1,
+        "w": 87,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 108
+      }
+    },
+    "pine": {
+      "frame": {
+        "x": 1,
+        "y": 1,
+        "w": 73,
+        "h": 124
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 73,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 124
+      }
+    },
+    "rock": {
+      "frame": {
+        "x": 447,
+        "y": 1,
+        "w": 26,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 15
+      }
+    },
+    "shrooms": {
+      "frame": {
+        "x": 474,
+        "y": 1,
+        "w": 16,
+        "h": 10
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 10
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 10
+      }
+    },
+    "sign": {
+      "frame": {
+        "x": 428,
+        "y": 1,
+        "w": 18,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 20
+      }
+    },
+    "tree": {
+      "frame": {
+        "x": 275,
+        "y": 1,
+        "w": 105,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 105,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 105,
+        "h": 93
+      }
+    },
+    "tree2": {
+      "frame": {
+        "x": 75,
+        "y": 1,
+        "w": 111,
+        "h": 109
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 111,
+        "h": 109
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 109
+      }
+    }
+  },
+  "meta": {
+    "app": "tools/art/env.py",
+    "image": "decor.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 491,
+      "h": 126
+    },
+    "scale": "1"
+  }
+}

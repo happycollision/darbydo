@@ -1,0 +1,119 @@
+{
+  "hills": {
+    "ground": {
+      "w": 384,
+      "h": 61,
+      "overhang": 13
+    },
+    "platform": {
+      "pieceW": 16,
+      "h": 16,
+      "surfaceY": 0
+    },
+    "layers": [
+      {
+        "file": "bg0.png",
+        "w": 160,
+        "factor": 0.05
+      },
+      {
+        "file": "bg1.png",
+        "w": 160,
+        "factor": 0.2
+      },
+      {
+        "file": "bg2.png",
+        "w": 160,
+        "factor": 0.4
+      }
+    ],
+    "decor": {
+      "big": [
+        "tree",
+        "tree2",
+        "pine",
+        "house"
+      ],
+      "small": [
+        "bush",
+        "rock",
+        "sign",
+        "shrooms"
+      ]
+    },
+    "skyColor": "#0a89ff"
+  },
+  "forest": {
+    "ground": {
+      "w": 384,
+      "h": 63,
+      "overhang": 15
+    },
+    "platform": {
+      "pieceW": 16,
+      "h": 16,
+      "surfaceY": 0
+    },
+    "layers": [
+      {
+        "file": "bg0.png",
+        "w": 192,
+        "factor": 0.1
+      },
+      {
+        "file": "bg1.png",
+        "w": 384,
+        "factor": 0.35
+      }
+    ],
+    "decor": {
+      "big": [
+        "tree",
+        "house"
+      ],
+      "small": [
+        "rock",
+        "plant",
+        "mushroom-red",
+        "mushroom-brown"
+      ]
+    },
+    "skyColor": "#c3ab17"
+  },
+  "jungle": {
+    "ground": {
+      "w": 384,
+      "h": 55,
+      "overhang": 7
+    },
+    "platform": {
+      "pieceW": 16,
+      "h": 32,
+      "surfaceY": 4
+    },
+    "layers": [
+      {
+        "file": "bg0.png",
+        "w": 160,
+        "factor": 0.1
+      },
+      {
+        "file": "bg1.png",
+        "w": 384,
+        "factor": 0.35
+      }
+    ],
+    "decor": {
+      "big": [
+        "palm"
+      ],
+      "small": [
+        "plant",
+        "moss-1",
+        "moss-2",
+        "rock"
+      ]
+    },
+    "skyColor": "#224422"
+  }
+}

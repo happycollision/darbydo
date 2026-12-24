@@ -1,0 +1,113 @@
+[
+  {
+    "name": "darby",
+    "src": "art/raw/darby.png",
+    "kind": "row",
+    "frames": 8,
+    "cell": [64, 64],
+    "align": "bottom",
+    "airborne": [5],
+    "anchor": "head",
+    "maxColors": 16,
+    "out": "public/assets/sprites/darby.png"
+  },
+  {
+    "name": "trilby",
+    "src": "art/raw/trilby.png",
+    "kind": "row",
+    "scale": 7.0,
+    "frames": 8,
+    "cell": [64, 64],
+    "align": "bottom",
+    "airborne": [5],
+    "anchor": "head",
+    "maxColors": 16,
+    "out": "public/assets/sprites/trilby.png"
+  },
+  {
+    "name": "marvin",
+    "src": "art/raw/marvin.png",
+    "kind": "row",
+    "scale": 7.7,
+    "frames": 8,
+    "cell": [64, 64],
+    "align": "bottom",
+    "airborne": [5],
+    "anchor": "head",
+    "maxColors": 16,
+    "out": "public/assets/sprites/marvin.png"
+  },
+  {
+    "name": "letterbot",
+    "src": "art/raw/letterbot.png",
+    "kind": "row",
+    "scale": 9.4,
+    "frames": 4,
+    "cell": [64, 64],
+    "anchor": "color",
+    "anchorColor": "#fdf8e1",
+    "anchorFill": true,
+    "touchups": [
+      { "frames": [1], "rect": [28, 20, 1, 1], "color": "#f2f8fb" },
+      { "frames": [0, 1], "rect": [26, 19, 2, 3], "color": "#030302" }
+    ],
+    "sharedGrid": true,
+    "maxColors": 20,
+    "out": "public/assets/sprites/letterbot.png"
+  },
+  {
+    "name": "gorilla",
+    "src": "art/raw/gorilla.png",
+    "kind": "grid",
+    "scale": 4.5,
+    "cols": 4,
+    "rows": 2,
+    "cell": [128, 128],
+    "align": "bottom",
+    "airborne": [3],
+    "anchor": "feet",
+    "maxColors": 24,
+    "out": "public/assets/sprites/gorilla.png"
+  },
+  {
+    "name": "pickups",
+    "src": "art/raw/pickups.png",
+    "kind": "row",
+    "frames": 4,
+    "cell": [32, 32],
+    "align": "center",
+    "anchor": "bbox",
+    "maxColors": 16,
+    "out": "public/assets/sprites/pickups.png"
+  },
+  {
+    "name": "door",
+    "src": "art/raw/door.png",
+    "kind": "row",
+    "scale": 7.7,
+    "frames": 2,
+    "cell": [96, 96],
+    "align": "bottom",
+    "anchor": "bbox",
+    "sharedGrid": true,
+    "unifyBelow": 20,
+    "maxColors": 24,
+    "out": "public/assets/sprites/door.png"
+  },
+  {
+    "name": "logo",
+    "src": "art/raw/logo.png",
+    "kind": "single",
+    "maxColors": 16,
+    "out": "public/assets/sprites/logo.png"
+  },
+  {
+    "name": "icon",
+    "src": "art/raw/icon.png",
+    "kind": "single",
+    "maxColors": 24,
+    "upscale": [1024, 1024],
+    "opaque": true,
+    "out": "ios/DarbyDo/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
+  }
+]

@@ -9,3 +9,8 @@ dist
 public/version.json
 # Amp orb portals
 .amp/portals/*
+
+# Art pipeline output, Python caches, Amp orb inputs
+art/out/
+__pycache__/
+.amp/in/

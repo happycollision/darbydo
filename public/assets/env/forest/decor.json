@@ -1,0 +1,154 @@
+{
+  "frames": {
+    "house": {
+      "frame": {
+        "x": 212,
+        "y": 1,
+        "w": 181,
+        "h": 157
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 181,
+        "h": 157
+      },
+      "sourceSize": {
+        "w": 181,
+        "h": 157
+      }
+    },
+    "mushroom-brown": {
+      "frame": {
+        "x": 469,
+        "y": 1,
+        "w": 22,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 22,
+        "h": 32
+      }
+    },
+    "mushroom-red": {
+      "frame": {
+        "x": 50,
+        "y": 225,
+        "w": 22,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 22,
+        "h": 23
+      }
+    },
+    "plant": {
+      "frame": {
+        "x": 432,
+        "y": 1,
+        "w": 36,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 35
+      }
+    },
+    "rock": {
+      "frame": {
+        "x": 1,
+        "y": 225,
+        "w": 48,
+        "h": 29
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 29
+      }
+    },
+    "tree": {
+      "frame": {
+        "x": 1,
+        "y": 1,
+        "w": 210,
+        "h": 223
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 210,
+        "h": 223
+      },
+      "sourceSize": {
+        "w": 210,
+        "h": 223
+      }
+    },
+    "vine": {
+      "frame": {
+        "x": 394,
+        "y": 1,
+        "w": 37,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 37,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 37,
+        "h": 53
+      }
+    }
+  },
+  "meta": {
+    "app": "tools/art/env.py",
+    "image": "decor.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 492,
+      "h": 255
+    },
+    "scale": "1"
+  }
+}
