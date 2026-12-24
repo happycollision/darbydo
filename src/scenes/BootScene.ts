@@ -1,10 +1,12 @@
 import Phaser from 'phaser'
-import { BOSS_FRAME, CELL, FONT, HERO_FRAME, SCENE, TEX } from '../config'
+import { ARMED_FRAME, BOSS_FRAME, CELL, FONT, HERO_FRAME, SCENE, TEX } from '../config'
 import { CHARACTERS } from '../data/characters'
 import { THEMES, themeTex } from '../data/themes'
-import type { CharacterKey, GameStart, ThemeKey } from '../types'
+import type { CharacterKey, GameStart, ThemeKey, Weapon } from '../types'
 
 const HEROES: CharacterKey[] = ['trilby', 'darby', 'marvin']
+/** Weapons with their own hero sheet; `acorn` uses the base sheet. */
+const ARMED: Exclude<Weapon, 'acorn'>[] = ['slingshot', 'blaster']
 const FONT_CELLS: Record<string, number> = { [TEX.font8]: 8, [TEX.font8o]: 10, [TEX.font16o]: 18 }
 const BAR_W = 96
 
@@ -34,10 +36,14 @@ export class BootScene extends Phaser.Scene {
   private queueAssets() {
     const sheet = (key: string, file: string, cell: { w: number; h: number }) =>
       this.load.spritesheet(key, `assets/sprites/${file}`, { frameWidth: cell.w, frameHeight: cell.h })
-    for (const hero of HEROES) sheet(hero, `${hero}.png`, CELL.hero)
+    for (const hero of HEROES) {
+      sheet(hero, `${hero}.png`, CELL.hero)
+      for (const weapon of ARMED) sheet(`${hero}-${weapon}`, `${hero}-${weapon}.png`, CELL.hero)
+    }
     sheet(TEX.letterbot, 'letterbot.png', CELL.letterbot)
     sheet(TEX.gorilla, 'gorilla.png', CELL.gorilla)
     sheet(TEX.pickups, 'pickups.png', CELL.pickups)
+    sheet(TEX.weapons, 'weapons.png', CELL.weapons)
     sheet(TEX.door, 'door.png', CELL.door)
     sheet(TEX.poof, 'poof.png', CELL.poof)
     sheet(TEX.boom, 'boom.png', CELL.boom)
@@ -91,10 +97,19 @@ export class BootScene extends Phaser.Scene {
       still(`${hero}-jump`, hero, HERO_FRAME.jump)
       still(`${hero}-shoot`, hero, HERO_FRAME.shoot)
       still(`${hero}-hurt`, hero, HERO_FRAME.hurt)
+      still(`${hero}-cry`, hero, HERO_FRAME.cry)
+      still(`${hero}-win`, hero, HERO_FRAME.win)
+      for (const weapon of ARMED) {
+        const tex = `${hero}-${weapon}`
+        still(`${tex}-idle`, tex, ARMED_FRAME.idle)
+        a.create({ key: `${tex}-run`, frames: frames(tex, ARMED_FRAME.run), frameRate: 10, repeat: -1 })
+        still(`${tex}-jump`, tex, ARMED_FRAME.jump)
+        still(`${tex}-shoot`, tex, ARMED_FRAME.shoot)
+        still(`${tex}-hurt`, tex, ARMED_FRAME.hurt)
+      }
     }
     a.create({ key: 'bot-hover', frames: frames(TEX.letterbot, [0, 1]), frameRate: 4, repeat: -1 })
     a.create({ key: 'boss-walk', frames: frames(TEX.gorilla, [BOSS_FRAME.walkA, BOSS_FRAME.walkB]), frameRate: 5, repeat: -1 })
-    a.create({ key: 'orb', frames: frames(TEX.pickups, [2, 3]), frameRate: 6, repeat: -1 })
     a.create({ key: 'poof', frames: a.generateFrameNumbers(TEX.poof), frameRate: 20 })
     a.create({ key: 'boom', frames: a.generateFrameNumbers(TEX.boom), frameRate: 18 })
     const ui = (key: string, prefix: string, end: number, frameRate: number, repeat = 0) =>
@@ -103,6 +118,7 @@ export class BootScene extends Phaser.Scene {
     ui('star', 'star_', 3, 12)
     ui('star-loop', 'star_', 3, 10, -1)
     ui('muzzle', 'muzzle_', 1, 24)
+    ui('acorn', 'acorn_', 3, 14, -1)
     ui('bullet-enemy', 'bullet_enemy_', 1, 10, -1)
     ui('bird', 'bird_', 1, 4, -1)
   }

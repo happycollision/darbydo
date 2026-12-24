@@ -13,7 +13,7 @@ import { Bullets } from '../entities/Bullets'
 import { LetterBots, type LetterBot } from '../entities/LetterBot'
 import { Boss } from '../entities/Boss'
 import { Pickup, spawnPickups } from '../entities/Pickup'
-import type { CharacterDef, FxLetter, GameStart, HudState } from '../types'
+import type { CharacterDef, FxLetter, GameStart, HudState, Weapon } from '../types'
 
 const START_X = 40
 const MAX_FRAME_MS = 50
@@ -22,7 +22,7 @@ const CAM_ZONE = { left: 0.35, right: 0.5 }
 const DEATH_RESTART_MS = 1500
 const WIN_EXIT_DELAY_MS = 2000
 const ENEMY_BULLET_HALF = 3
-const PLAYER_BULLET_POOL = COMBAT.maxPlayerBullets - 1 + COMBAT.sprayAngles.length
+const PLAYER_BULLET_POOL = COMBAT.maxPlayerBullets - 1 + COMBAT.slingshotAngles.length
 const ENEMY_BULLET_POOL = 12
 const SHAKE = { hurt: { ms: 140, k: 0.012 }, bossHit: { ms: 60, k: 0.004 } }
 const DEV_LEVEL_KEYS = ['ONE', 'TWO', 'THREE']
@@ -47,6 +47,7 @@ export class GameScene extends Phaser.Scene {
   private clock = 0
   private wonAt = 0
   private leaving = false
+  private nextLaserAt = 0
 
   constructor() {
     super(SCENE.game)
@@ -59,6 +60,7 @@ export class GameScene extends Phaser.Scene {
     this.clock = 0
     this.wonAt = 0
     this.leaving = false
+    this.nextLaserAt = 0
     this.bots = null
     this.boss = null
     this.stars = null
@@ -74,7 +76,8 @@ export class GameScene extends Phaser.Scene {
       letters: isBoss ? [] : this.character.name.split(''),
       nextIndex: 0,
       health: this.startHealth,
-      sprayMsLeft: 0,
+      weapon: 'acorn',
+      weaponMsLeft: 0,
       boss: isBoss ? { hp: COMBAT.bossHp, max: COMBAT.bossHp, visible: false } : null,
       phase: 'playing',
       paused: false,
@@ -90,14 +93,14 @@ export class GameScene extends Phaser.Scene {
     this.fx = new Fx(this)
     this.shots = new Bullets(this, PLAYER_BULLET_POOL)
     this.enemyShots = new Bullets(this, ENEMY_BULLET_POOL)
-    this.player = new Player(this, START_X, this.character.key)
+    this.player = new Player(this, START_X, this.character)
     this.physics.add.collider(this.player, this.level.solids)
 
     if (isBoss) {
       this.boss = new Boss(this, this.fx)
       this.physics.add.collider(this.boss, this.level.ground)
     } else {
-      this.bots = new LetterBots(this, this.state.letters, this.character.bots, this.level.surfaces, this.fx, this.enemyShots)
+      this.bots = new LetterBots(this, this.state.letters, this.character.bots, this.character.hero.muzzle.acorn.up, this.level.surfaces, this.fx, this.enemyShots)
     }
     this.pickups = spawnPickups(this, this.character.bots.height !== 'ground', this.level.surfaces, !isBoss)
 
@@ -127,7 +130,7 @@ export class GameScene extends Phaser.Scene {
     const active = p === 'playing' || p === 'levelComplete'
 
     this.player.update(now, this.controls, active && !this.leaving)
-    if (p === 'playing' && this.controls.justPressed('shoot')) this.shoot(now)
+    if (p === 'playing') this.updateShooting(now)
     this.shots.update(s, cam)
     this.enemyShots.update(s, cam)
     this.bots?.update(now, dt, cam, this.player.x, this.player.body.center.y)
@@ -135,7 +138,7 @@ export class GameScene extends Phaser.Scene {
     for (const pk of this.pickups) if (!pk.taken) pk.update(now)
     this.checkHits(now)
     this.checkPickups()
-    this.state.sprayMsLeft = Math.max(0, this.state.sprayMsLeft - dt)
+    this.tickWeapon(dt)
     this.checkGate()
     if (p === 'won' && now - this.wonAt > WIN_EXIT_DELAY_MS && (this.controls.justPressed('shoot') || this.controls.justPressed('jump'))) this.exit()
     this.followCamera()
@@ -179,23 +182,46 @@ export class GameScene extends Phaser.Scene {
     cam.scrollY = WORLD_H - cam.height
   }
 
+  /** One shot per press; the blaster also repeats while the button is held. */
+  private updateShooting(now: number) {
+    const c = this.controls
+    const repeat = this.state.weapon === 'blaster' && c.isDown('shoot') && now >= this.nextLaserAt
+    if (c.justPressed('shoot') || repeat) this.shoot(now)
+  }
+
   private shoot(now: number) {
     if (this.shots.alive >= COMBAT.maxPlayerBullets) return
     const { gunX: x, gunY: y, facing } = this.player
-    if (this.state.sprayMsLeft > 0) {
-      for (const deg of COMBAT.sprayAngles) {
+    const weapon = this.state.weapon
+    if (weapon === 'slingshot') {
+      for (const deg of COMBAT.slingshotAngles) {
         const a = Phaser.Math.DegToRad(deg)
-        const centre = deg === 0
-        const b = this.shots.fire(x, y, Math.cos(a) * COMBAT.bulletSpeed * facing, Math.sin(a) * COMBAT.bulletSpeed, centre ? 'bullet_player' : 'bullet_spray')
-        if (b) b.retaliates = centre
+        const b = this.shots.fire(x, y, Math.cos(a) * COMBAT.bulletSpeed * facing, Math.sin(a) * COMBAT.bulletSpeed, 'acorn', true)
+        if (b) b.retaliates = deg === 0
       }
-      sfx.play('spray')
+      sfx.play('slingshot')
+    } else if (weapon === 'blaster') {
+      this.shots.fire(x, y, COMBAT.laserSpeed * facing, 0, 'laser')
+      this.nextLaserAt = now + COMBAT.laserRepeatMs
+      sfx.play('laser')
     } else {
-      const b = this.shots.fire(x, y, COMBAT.bulletSpeed * facing, 0, 'bullet_player')
+      const b = this.shots.fire(x, y, COMBAT.bulletSpeed * facing, 0, 'acorn', true)
       if (b) b.retaliates = true
       sfx.play('shoot')
     }
     this.player.onShoot(now)
+  }
+
+  private setWeapon(weapon: Weapon) {
+    this.state.weapon = weapon
+    this.state.weaponMsLeft = weapon === 'acorn' ? 0 : COMBAT.weaponMs
+    this.player.setWeapon(weapon)
+  }
+
+  private tickWeapon(dt: number) {
+    if (this.state.weapon === 'acorn') return
+    this.state.weaponMsLeft = Math.max(0, this.state.weaponMsLeft - dt)
+    if (this.state.weaponMsLeft === 0) this.setWeapon('acorn')
   }
 
   private checkHits(now: number) {
@@ -271,8 +297,8 @@ export class GameScene extends Phaser.Scene {
       if (pk.taken || !pk.overlaps(b.left, b.top, b.right, b.bottom)) continue
       pk.take()
       this.fx.play('star', pk.sprite.x, pk.sprite.y)
-      if (pk.kind === 'spray') {
-        this.state.sprayMsLeft = COMBAT.sprayMs
+      if (pk.kind === 'slingshot' || pk.kind === 'blaster') {
+        this.setWeapon(pk.kind)
         sfx.play('powerup')
       } else {
         this.state.health = Math.min(COMBAT.maxHealth, this.state.health + (pk.kind === 'bigHeart' ? 2 : 1))
@@ -294,7 +320,7 @@ export class GameScene extends Phaser.Scene {
 
   private die() {
     this.state.phase = 'dead'
-    this.state.sprayMsLeft = 0
+    this.setWeapon('acorn')
     this.player.collapse()
     sfx.play('lose')
     this.time.delayedCall(DEATH_RESTART_MS, () => this.restartLevel(this.levelIndex, COMBAT.startHealth))
@@ -314,6 +340,7 @@ export class GameScene extends Phaser.Scene {
   private win() {
     this.state.phase = 'won'
     this.wonAt = this.clock
+    this.setWeapon('acorn')
     this.player.celebrate()
     this.enemyShots.killAll()
     sfx.play('win')

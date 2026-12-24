@@ -1,6 +1,9 @@
 export type CharacterKey = 'trilby' | 'darby' | 'marvin'
 export type ThemeKey = 'hills' | 'forest' | 'jungle'
 
+/** What the hero throws or fires. `acorn` is always available; the others are timed pickups. */
+export type Weapon = 'acorn' | 'slingshot' | 'blaster'
+
 /** What a letter bot does when it is hit out of order. */
 export type WrongResponse = 'shake' | 'horizontal' | 'aimed'
 
@@ -13,6 +16,12 @@ export interface CharacterDef {
   stars: 1 | 2 | 3
   /** Themes of the levels, in order. A level with `boss: true` has no letters. */
   levels: { theme: ThemeKey; boss?: boolean; music: 1 | 2 | 3 }[]
+  hero: {
+    /** Collision box, centred on the sprite cell with its bottom on the feet. */
+    body: { w: number; h: number }
+    /** Where a shot appears for each weapon: px above the feet and px in front of the body centre (for `acorn`, the fingertip of the throwing hand). Measured from the art. */
+    muzzle: Record<Weapon, { up: number; forward: number }>
+  }
   /** Which platform layout the levels use. */
   platforms: 'none' | 'few' | 'full'
   bots: {
@@ -64,8 +73,10 @@ export interface HudState {
   /** Letters before this index are spelled. */
   nextIndex: number
   health: number
-  /** Milliseconds of spray mode left; 0 when inactive. */
-  sprayMsLeft: number
+  /** The weapon the hero holds. */
+  weapon: Weapon
+  /** Milliseconds left on the held weapon; 0 when the weapon is `acorn`. */
+  weaponMsLeft: number
   /** Null on letter levels. `visible` turns true when the boss first comes on screen. */
   boss: { hp: number; max: number; visible: boolean } | null
   phase: 'playing' | 'levelComplete' | 'won' | 'dead'

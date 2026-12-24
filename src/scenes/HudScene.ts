@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { COMBAT, EV, FONT, SCENE, TEX } from '../config'
 import type { Action, Controls } from '../systems/Controls'
-import type { FxLetter, HudState } from '../types'
+import type { FxLetter, HudState, Weapon } from '../types'
 
 const M = 8 // distance from the screen edge (rounded iPad corners)
 const HIT = 32 // touch size of the small buttons
@@ -10,8 +10,9 @@ const SLOT_GAP = 2
 const PAD_GAP = 4
 const JUMP_RAISE = 8
 const PAD_ALPHA = 0.8
-const SPRAY_W = 40
-const SPRAY_BLINK_MS = 3000
+const WEAPON_BAR_W = 40
+const WEAPON_BLINK_MS = 3000
+const WEAPON_BAR_TINT: Record<Exclude<Weapon, 'acorn'>, number> = { slingshot: 0xe0943a, blaster: 0x40e8ff }
 const SHAKE_MS = 320
 const WIN_STARS = 24
 const SPARKLES = 12
@@ -28,8 +29,9 @@ const freshLast = () => ({
   letters: [] as string[],
   nextIndex: -1,
   health: -1,
-  sprayW: -1,
-  sprayOn: false,
+  weaponW: -1,
+  weaponOn: false,
+  weapon: 'acorn' as Weapon,
   bossHp: -1,
   bossShown: false,
   phase: '',
@@ -62,9 +64,9 @@ export class HudScene extends Phaser.Scene {
   private hearts: Phaser.GameObjects.Image[] = []
   private heartsY = 0
   private heartsDirty = true
-  private sprayIcon!: Phaser.GameObjects.Image
-  private sprayBack!: Phaser.GameObjects.Image
-  private sprayBar!: Phaser.GameObjects.Image
+  private weaponIcon!: Phaser.GameObjects.Image
+  private weaponBack!: Phaser.GameObjects.Image
+  private weaponBar!: Phaser.GameObjects.Image
 
   private bossBack!: Phaser.GameObjects.Image
   private bossCaps: Phaser.GameObjects.Image[] = []
@@ -97,7 +99,7 @@ export class HudScene extends Phaser.Scene {
     this.resetLast()
     this.createSlots()
     this.createHearts()
-    this.createSpray()
+    this.createWeaponTimer()
     this.createBossBar()
     this.createButtons()
     this.createPad()
@@ -121,7 +123,7 @@ export class HudScene extends Phaser.Scene {
     }
     this.syncSlots()
     this.syncHearts()
-    this.syncSpray()
+    this.syncWeaponTimer()
     this.syncBoss()
     this.syncButtons()
     this.syncPad()
@@ -170,12 +172,12 @@ export class HudScene extends Phaser.Scene {
     }
   }
 
-  private createSpray() {
-    this.sprayIcon = this.add.image(0, 0, TEX.ui, 'bullet_spray').setOrigin(0).setDepth(LAYER.info)
-    this.sprayBack = this.add.image(0, 0, TEX.ui, 'px').setOrigin(0).setDepth(LAYER.info).setTint(0x000000).setAlpha(0.6)
-    this.sprayBar = this.add.image(0, 0, TEX.ui, 'px').setOrigin(0).setDepth(LAYER.info).setTint(0x40e8ff)
-    this.setSprayVisible(false)
-    this.sprayBack.setVisible(false)
+  private createWeaponTimer() {
+    this.weaponIcon = this.add.image(0, 0, TEX.ui, 'icon_slingshot').setOrigin(0).setDepth(LAYER.info)
+    this.weaponBack = this.add.image(0, 0, TEX.ui, 'px').setOrigin(0).setDepth(LAYER.info).setTint(0x000000).setAlpha(0.6)
+    this.weaponBar = this.add.image(0, 0, TEX.ui, 'px').setOrigin(0).setDepth(LAYER.info)
+    this.setWeaponTimerVisible(false)
+    this.weaponBack.setVisible(false)
   }
 
   private createBossBar() {
@@ -277,7 +279,7 @@ export class HudScene extends Phaser.Scene {
     })
     this.heartsY = n > 0 ? this.slotY + slot.height + 3 : M
     this.heartsDirty = true
-    this.layoutSpray(w)
+    this.layoutWeaponTimer(w)
     this.layoutBossBar(w, buttonsBottom)
     this.layoutPad(w, h, buttonsBottom)
 
@@ -290,16 +292,16 @@ export class HudScene extends Phaser.Scene {
     for (let i = 0; i < WIN_STARS; i++) this.winBaseX[i] = Math.floor(Math.random() * w)
   }
 
-  private layoutSpray(w: number) {
+  private layoutWeaponTimer(w: number) {
     const heart = this.textures.getFrame(TEX.ui, 'heart_full')
     const y = this.heartsY + heart.height + 4
-    const left = Math.floor((w - (this.sprayIcon.width + 3 + SPRAY_W + 2)) / 2)
-    this.sprayIcon.setPosition(left, y)
-    const barX = left + this.sprayIcon.width + 3
-    const barY = y + Math.floor((this.sprayIcon.height - 6) / 2)
-    this.sprayBack.setPosition(barX, barY).setDisplaySize(SPRAY_W + 2, 6)
-    this.sprayBar.setPosition(barX + 1, barY + 1)
-    this.last.sprayW = -1
+    const left = Math.floor((w - (this.weaponIcon.width + 3 + WEAPON_BAR_W + 2)) / 2)
+    this.weaponIcon.setPosition(left, y)
+    const barX = left + this.weaponIcon.width + 3
+    const barY = y + Math.floor((this.weaponIcon.height - 6) / 2)
+    this.weaponBack.setPosition(barX, barY).setDisplaySize(WEAPON_BAR_W + 2, 6)
+    this.weaponBar.setPosition(barX + 1, barY + 1)
+    this.last.weaponW = -1
   }
 
   private layoutBossBar(w: number, top: number) {
@@ -388,25 +390,32 @@ export class HudScene extends Phaser.Scene {
     return Math.floor((this.scale.width - width) / 2) + i * step + Math.floor(this.hearts[0].width / 2)
   }
 
-  private syncSpray() {
-    const ms = this.state.sprayMsLeft
-    const active = ms > 0
-    const on = active && (ms > SPRAY_BLINK_MS || Math.floor(ms / 150) % 2 === 0)
-    if (active !== this.sprayBack.visible) this.sprayBack.setVisible(active)
-    if (on !== this.last.sprayOn) {
-      this.last.sprayOn = on
-      this.setSprayVisible(on)
+  private syncWeaponTimer() {
+    const { weapon, weaponMsLeft: ms } = this.state
+    if (weapon !== this.last.weapon) {
+      this.last.weapon = weapon
+      if (weapon !== 'acorn') {
+        this.weaponIcon.setFrame(`icon_${weapon}`)
+        this.weaponBar.setTint(WEAPON_BAR_TINT[weapon])
+      }
     }
-    const width = Math.max(1, Math.ceil((SPRAY_W * ms) / COMBAT.sprayMs))
-    if (active && width !== this.last.sprayW) {
-      this.last.sprayW = width
-      this.sprayBar.setDisplaySize(width, 4)
+    const active = ms > 0
+    const on = active && (ms > WEAPON_BLINK_MS || Math.floor(ms / 150) % 2 === 0)
+    if (active !== this.weaponBack.visible) this.weaponBack.setVisible(active)
+    if (on !== this.last.weaponOn) {
+      this.last.weaponOn = on
+      this.setWeaponTimerVisible(on)
+    }
+    const width = Math.max(1, Math.ceil((WEAPON_BAR_W * ms) / COMBAT.weaponMs))
+    if (active && width !== this.last.weaponW) {
+      this.last.weaponW = width
+      this.weaponBar.setDisplaySize(width, 4)
     }
   }
 
-  private setSprayVisible(on: boolean) {
-    this.sprayIcon.setVisible(on)
-    this.sprayBar.setVisible(on)
+  private setWeaponTimerVisible(on: boolean) {
+    this.weaponIcon.setVisible(on)
+    this.weaponBar.setVisible(on)
   }
 
   private syncBoss() {

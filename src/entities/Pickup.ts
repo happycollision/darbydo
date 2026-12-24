@@ -1,9 +1,19 @@
 import Phaser from 'phaser'
 import { DEPTH, GROUND_Y, TEX, WORLD_W } from '../config'
 
-export type PickupKind = 'heart' | 'bigHeart' | 'spray'
+export type PickupKind = 'heart' | 'bigHeart' | 'slingshot' | 'blaster'
 
-const FRAME: Record<PickupKind, number> = { heart: 0, bigHeart: 1, spray: 2 }
+const LOOK: Record<PickupKind, { tex: string; frame: number }> = {
+  heart: { tex: TEX.pickups, frame: 0 },
+  bigHeart: { tex: TEX.pickups, frame: 1 },
+  slingshot: { tex: TEX.weapons, frame: 0 },
+  blaster: { tex: TEX.weapons, frame: 1 },
+}
+/** Where each weapon pickup may appear, as fractions of the world width. */
+const WEAPON_SPANS: { kind: PickupKind; from: number; to: number }[] = [
+  { kind: 'slingshot', from: 0.25, to: 0.45 },
+  { kind: 'blaster', from: 0.55, to: 0.75 },
+]
 const HEART_KINDS: PickupKind[] = ['heart', 'bigHeart', 'heart', 'bigHeart', 'heart']
 /** Half size of the touch box around a pickup's centre. */
 const HALF = 8
@@ -24,8 +34,7 @@ export class Pickup {
     x: number,
     private baseY: number,
   ) {
-    this.sprite = scene.add.sprite(x, baseY, TEX.pickups, FRAME[kind]).setDepth(DEPTH.pickup)
-    if (kind === 'spray') this.sprite.play('orb')
+    this.sprite = scene.add.sprite(x, baseY, LOOK[kind].tex, LOOK[kind].frame).setDepth(DEPTH.pickup)
   }
 
   update(now: number) {
@@ -39,23 +48,25 @@ export class Pickup {
 
   take() {
     this.taken = true
-    this.sprite.setVisible(false).stop()
+    this.sprite.setVisible(false)
   }
 }
 
 type Surface = { left: number; right: number; y: number }
 
-/** Five hearts over the middle 60% of the world, plus the spray orb in the middle third when wanted. */
-export function spawnPickups(scene: Phaser.Scene, canJump: boolean, surfaces: Surface[], withSpray: boolean): Pickup[] {
+/** Five hearts over the middle 60% of the world, plus one slingshot and one blaster when wanted. */
+export function spawnPickups(scene: Phaser.Scene, canJump: boolean, surfaces: Surface[], withWeapons: boolean): Pickup[] {
   const from = WORLD_W * 0.2
   const zoneW = (WORLD_W * 0.6) / HEART_KINDS.length
   const pickups = HEART_KINDS.map((kind, i) => {
     const x = Math.round(from + zoneW * i + Phaser.Math.Between(12, zoneW - 12))
     return new Pickup(scene, kind, x, pickY(x, canJump, surfaces))
   })
-  if (withSpray) {
-    const x = Phaser.Math.Between(WORLD_W / 3 + 20, (WORLD_W * 2) / 3 - 20)
-    pickups.push(new Pickup(scene, 'spray', x, pickY(x, canJump, surfaces)))
+  if (withWeapons) {
+    for (const { kind, from: a, to: b } of WEAPON_SPANS) {
+      const x = Phaser.Math.Between(Math.round(WORLD_W * a), Math.round(WORLD_W * b))
+      pickups.push(new Pickup(scene, kind, x, pickY(x, canJump, surfaces)))
+    }
   }
   return pickups
 }

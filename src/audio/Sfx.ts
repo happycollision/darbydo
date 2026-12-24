@@ -3,7 +3,7 @@
 // and filtered noise bursts, scheduled on the AudioContext clock.
 
 export type SfxName =
-  | 'shoot' | 'spray' | 'jump' | 'land' | 'letter' | 'wrong' | 'hurt' | 'heart' | 'powerup'
+  | 'shoot' | 'slingshot' | 'laser' | 'jump' | 'land' | 'letter' | 'wrong' | 'hurt' | 'heart' | 'powerup'
   | 'botShoot' | 'warn' | 'bossHit' | 'bossSwat' | 'bossDown' | 'gateOpen' | 'gateEnter'
   | 'win' | 'lose' | 'select' | 'pause'
 
@@ -97,9 +97,13 @@ function noise(
 
 const RECIPES: Record<SfxName, () => void> = {
   shoot: () => {
-    tone('square', 900, 300, 0, 0.09, 0.5)
+    tone('triangle', 520, 300, 0, 0.08, 0.4)
   },
-  spray: () => {
+  laser: () => {
+    tone('square', 1900, 700, 0, 0.07, 0.3)
+    tone('sine', 2600, 1300, 0, 0.05, 0.2)
+  },
+  slingshot: () => {
     tone('square', 1200, 400, 0, 0.12, 0.4)
     tone('square', 800, 300, 0.03, 0.10, 0.3)
   },

@@ -9,6 +9,15 @@ export const CHARACTERS: Record<CharacterKey, CharacterDef> = {
     name: 'TRILBY',
     blurb: 'NO JUMPING',
     stars: 1,
+    hero: {
+      body: { w: 14, h: 34 },
+      muzzle: {
+        // Fingertip, fork centre and barrel tip, measured on the throw and fire frames.
+        acorn: { up: 22, forward: 17 },
+        slingshot: { up: 26, forward: 18 },
+        blaster: { up: 23, forward: 24 },
+      },
+    },
     levels: [
       { theme: 'hills', music: 1 },
       { theme: 'forest', music: 2 },
@@ -21,6 +30,15 @@ export const CHARACTERS: Record<CharacterKey, CharacterDef> = {
     name: 'DARBY',
     blurb: 'EASY',
     stars: 2,
+    hero: {
+      body: { w: 14, h: 38 },
+      muzzle: {
+        // Fingertip, fork centre and barrel tip, measured on the throw and fire frames.
+        acorn: { up: 23, forward: 20 },
+        slingshot: { up: 27, forward: 17 },
+        blaster: { up: 24, forward: 24 },
+      },
+    },
     levels: [
       { theme: 'hills', music: 1 },
       { theme: 'forest', music: 2 },
@@ -33,6 +51,15 @@ export const CHARACTERS: Record<CharacterKey, CharacterDef> = {
     name: 'MARVIN',
     blurb: 'HARD',
     stars: 3,
+    hero: {
+      body: { w: 14, h: 40 },
+      muzzle: {
+        // Fingertip, fork centre and barrel tip, measured on the throw and fire frames.
+        acorn: { up: 27, forward: 19 },
+        slingshot: { up: 31, forward: 21 },
+        blaster: { up: 26, forward: 26 },
+      },
+    },
     levels: [
       { theme: 'hills', music: 1 },
       { theme: 'forest', music: 2 },

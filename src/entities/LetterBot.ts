@@ -4,7 +4,6 @@ import { sfx } from '../audio/Sfx'
 import type { CharacterDef, WrongResponse } from '../types'
 import type { Fx } from '../systems/Fx'
 import type { Bullets } from './Bullets'
-import { GUN } from './Player'
 
 /**
  * The letter on the bot's cream screen: the plain 8x8 font at 2x (a solid 14x14 glyph; the outlined big font
@@ -15,7 +14,6 @@ export const BOT_LETTER = { font: FONT.small, scale: 2, x: -8, y: -5, tint: 0x1a
 const BOT_HIT = { w: 42, h: 44 }
 const SHAKE_MS = 350
 const ANGRY_MS = 600
-const STAND_SHOT_Y = GROUND_Y - GUN.up
 /** 'low' bots float no higher than this (about 60 px above the ground). */
 const LOW_TOP_Y = GROUND_Y - 60
 /** Extra height a jump from the ground comfortably adds to the shot. */
@@ -109,6 +107,8 @@ export class LetterBots {
     scene: Phaser.Scene,
     letters: string[],
     private rules: CharacterDef['bots'],
+    /** How far above the hero's feet a shot flies. */
+    private shotUp: number,
     surfaces: { left: number; right: number; y: number }[],
     private fx: Fx,
     private enemyBullets: Bullets,
@@ -200,14 +200,15 @@ export class LetterBots {
 
   private pickY(x: number): number {
     const v = this.rules.orbitRadius * 0.6
-    const bottom = STAND_SHOT_Y + 2 - v
-    if (this.rules.height === 'ground') return STAND_SHOT_Y
+    const standShotY = GROUND_Y - this.shotUp
+    const bottom = standShotY + 2 - v
+    if (this.rules.height === 'ground') return standShotY
     let top = LOW_TOP_Y
     if (this.rules.height === 'any') {
-      top = GROUND_Y - GUN.up - GROUND_JUMP_REACH
+      top = GROUND_Y - this.shotUp - GROUND_JUMP_REACH
       for (const s of this.surfaces) {
         if (s.right < x - SHOT_RANGE_X || s.left > x + SHOT_RANGE_X) continue
-        top = Math.min(top, s.y - GUN.up)
+        top = Math.min(top, s.y - this.shotUp)
       }
     }
     top += v

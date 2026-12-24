@@ -23,7 +23,9 @@ export const PHYS = {
 
 export const COMBAT = {
   maxPlayerBullets: 3,
-  bulletSpeed: 220,
+  bulletSpeed: 220, // acorns, single and slingshot
+  laserSpeed: 400, // blaster bolts, about 1.8x an acorn
+  laserRepeatMs: 160, // blaster auto-fire while shoot is held
   enemyBulletSpeed: 110, // wrong-letter retaliation
   enemyRandomBulletSpeed: 60, // Marvin mode random shots
   randomShotWarnMs: 500,
@@ -31,32 +33,36 @@ export const COMBAT = {
   iframesMs: 1000,
   startHealth: 3,
   maxHealth: 10,
-  sprayMs: 15000,
-  sprayAngles: [-20, -10, 0, 10, 20],
+  weaponMs: 15000, // how long a slingshot or blaster pickup lasts
+  slingshotAngles: [-20, -10, 0, 10, 20], // slingshot fan
   bossHp: 21,
 }
 
 /** Spritesheet cell sizes. Every sheet is a single row of equal cells. */
 export const CELL = {
-  hero: { w: 64, h: 64 }, // 0 idle, 1-4 run, 5 jump, 6 shoot, 7 hurt; faces right; feet on the bottom row
+  hero: { w: 64, h: 64 }, // <hero>.png: 0 idle, 1-4 run, 5 jump, 6 throw, 7 hurt, 8 cry, 9 win; <hero>-<weapon>.png: see ARMED_FRAME; faces right; feet on the bottom row
   letterbot: { w: 64, h: 64 }, // 0 hover a, 1 hover b, 2 warn (charging), 3 angry
   gorilla: { w: 128, h: 128 }, // 0 idle, 1 walk a, 2 walk b, 3 jump, 4 windup, 5 swat, 6 hurt, 7 defeated; faces right
-  pickups: { w: 32, h: 32 }, // 0 heart (+1), 1 big heart (+2), 2 spray orb a, 3 spray orb b
+  pickups: { w: 32, h: 32 }, // 0 heart (+1), 1 big heart (+2)
+  weapons: { w: 32, h: 32 }, // 0 slingshot pickup, 1 blaster pickup
   door: { w: 96, h: 96 }, // 0 closed, 1 open; base on the bottom row
   poof: { w: 40, h: 41 }, // enemy pop, 6 frames
   boom: { w: 128, h: 80 }, // boss explosion, 10 frames
 }
 
-export const HERO_FRAME = { idle: 0, run: [1, 2, 3, 4], jump: 5, shoot: 6, hurt: 7 } as const
+export const HERO_FRAME = { idle: 0, run: [1, 2, 3, 4], jump: 5, shoot: 6, hurt: 7, cry: 8, win: 9 } as const
+/** Frames of the armed hero sheets `<hero>-slingshot.png` and `<hero>-blaster.png` (7 cells). */
+export const ARMED_FRAME = { idle: 0, run: [1, 2, 3, 2], jump: 4, shoot: 5, hurt: 6 } as const
 export const BOT_FRAME = { hoverA: 0, hoverB: 1, warn: 2, angry: 3 } as const
 export const BOSS_FRAME = { idle: 0, walkA: 1, walkB: 2, jump: 3, windup: 4, swat: 5, hurt: 6, defeated: 7 } as const
 
 /** Texture keys. BootScene loads every one of these. */
 export const TEX = {
-  ui: 'ui', // atlas: bullets, sparks, hearts, slots, buttons (see tools/art/handmade.py)
+  ui: 'ui', // atlas: acorns, lasers, enemy bullets, sparks, hearts, slots, weapon icons, buttons (see tools/art/handmade.py)
   letterbot: 'letterbot',
   gorilla: 'gorilla',
   pickups: 'pickups',
+  weapons: 'weapons',
   door: 'door',
   poof: 'poof',
   boom: 'boom',
