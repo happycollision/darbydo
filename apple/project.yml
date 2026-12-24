@@ -1,0 +1,126 @@
+name: DarbyDo
+
+options:
+  bundleIdPrefix: com.happycollision
+  deploymentTarget:
+    iOS: "17.0"
+    tvOS: "17.0"
+  createIntermediateGroups: true
+
+# Both apps build the same game code (Game/, App/) and bundle the web game's
+# art straight from ../public/assets, so there is one copy of every image.
+targetTemplates:
+  Game:
+    type: application
+    sources:
+      - path: Game
+      - path: App
+      # Blue folder reference: lands in the bundle as assets/ with its layout intact.
+      - path: ../public/assets
+        type: folder
+        buildPhase: resources
+      - path: ../src/data/themes.json
+        buildPhase: resources
+      # Music and sound effects rendered by tools/audio; lands as Audio/.
+      - path: Audio
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: Darby Do
+        PRODUCT_MODULE_NAME: DarbyDo
+        PRODUCT_BUNDLE_IDENTIFIER: com.happycollision.darbydo
+        SWIFT_VERSION: "5.0"
+        DEVELOPMENT_TEAM: 9BUYLGNR2B
+        CODE_SIGN_STYLE: Automatic
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: 1
+        ENABLE_PREVIEWS: "NO"
+
+targets:
+  DarbyDo-iOS:
+    templates: [Game]
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      # The app icon is written by tools/art/build.py into the web-view shell's catalog.
+      - path: ../ios/DarbyDo/Assets.xcassets
+    info:
+      path: Info-iOS.plist
+      properties:
+        CFBundleDisplayName: Darby Do
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: false
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        "UISupportedInterfaceOrientations~ipad":
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        GCSupportsControllerUserInteraction: true
+        GCSupportedGameControllers:
+          - ProfileName: ExtendedGamepad
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+  DarbyDo-tvOS:
+    templates: [Game]
+    platform: tvOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: tvOS/Assets.xcassets
+    info:
+      path: Info-tvOS.plist
+      properties:
+        CFBundleDisplayName: Darby Do
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        GCSupportsControllerUserInteraction: true
+        GCSupportedGameControllers:
+          - ProfileName: ExtendedGamepad
+          - ProfileName: MicroGamepad
+          - ProfileName: DirectionalGamepad
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "3"
+
+schemes:
+  DarbyDo-iOS:
+    build:
+      targets:
+        DarbyDo-iOS: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  DarbyDo-tvOS:
+    build:
+      targets:
+        DarbyDo-tvOS: all
+    run:
+      config: Debug
+    archive:
+      config: Release
