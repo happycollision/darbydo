@@ -23,9 +23,11 @@ interface AudioState {
 }
 
 let audio: AudioState | null = null
+// Set only while renderSfx schedules a recipe on another context.
+let renderTarget: Omit<AudioState, 'ctx'> & { ctx: BaseAudioContext } | null = null
 const lastStartMs: Partial<Record<SfxName, number>> = {}
 
-function makeNoiseBuffer(ctx: AudioContext): AudioBuffer {
+function makeNoiseBuffer(ctx: BaseAudioContext): AudioBuffer {
   const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
   const data = buffer.getChannelData(0)
   for (let i = 0; i < data.length; i++) {
@@ -43,8 +45,9 @@ function tone(
   duration: number,
   gain: number,
 ): void {
-  if (!audio) return
-  const { ctx, master } = audio
+  const out = renderTarget ?? audio
+  if (!out) return
+  const { ctx, master } = out
   const t0 = ctx.currentTime + startOffset
 
   const osc = ctx.createOscillator()
@@ -71,8 +74,9 @@ function noise(
   filterFreqStart: number,
   filterFreqEnd: number,
 ): void {
-  if (!audio) return
-  const { ctx, master, noiseBuffer } = audio
+  const out = renderTarget ?? audio
+  if (!out) return
+  const { ctx, master, noiseBuffer } = out
   const t0 = ctx.currentTime + startOffset
 
   const src = ctx.createBufferSource()
@@ -189,6 +193,25 @@ const RECIPES: Record<SfxName, () => void> = {
     tone('square', 880, 880, 0, 0.07, 0.3)
     tone('square', 660, 660, 0.08, 0.07, 0.3)
   },
+}
+
+export const SFX_NAMES = Object.keys(RECIPES) as SfxName[]
+
+/**
+ * Schedules one recipe at time 0 on the given context, through the same master gain
+ * the game uses. Only tools/audio/render-sfx uses this, with an OfflineAudioContext,
+ * to render the sound files of the native apps.
+ */
+export function renderSfx(ctx: BaseAudioContext, name: SfxName): void {
+  const master = ctx.createGain()
+  master.gain.value = MASTER_GAIN
+  master.connect(ctx.destination)
+  renderTarget = { ctx, master, noiseBuffer: makeNoiseBuffer(ctx) }
+  try {
+    RECIPES[name]()
+  } finally {
+    renderTarget = null
+  }
 }
 
 export const sfx: { muted: boolean; unlock(): void; play(name: SfxName): void } = {
