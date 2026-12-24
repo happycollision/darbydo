@@ -1,115 +1,146 @@
-# AI Agent Instructions
+# Darby Do! agent guide
 
-## Project Goal & Constraints
+Darby Do! is a Mega Man style side-scroller for Don's three kids: Trilby (3), Darby (5) and Marvin (7). Each child plays as themselves and shoots floating letter robots in the order that spells their name. Marvin's last level is a gorilla boss. The youngest players use an iPad with touch controls, so touch is the primary input and mobile Safari is the primary browser.
 
-- **Audience**: 4-year-old child playing on iPad
-- **Style**: Simple Megaman-style platformer
-- **Complexity**: Keep it minimal; avoid big refactors
-- **Platform**: Must work well on mobile Safari with touch controls
-- **Physics**: Phaser 3 Arcade physics only
+## Look rules
 
-## Tech Stack
+The game must look like a Super Nintendo game. The previous version drew with Phaser shapes, emoji text and per-frame `Graphics` on an anti-aliased canvas; it looked wrong and ran badly, and this rebuild replaced all of it.
 
-- Phaser 3.80
-- TypeScript
-- Vite (build tool)
-- Bun (package manager)
-- GitHub Pages (hosting via gh-pages branch)
+- Draw everything with sprites (`Image`, `Sprite`), `TileSprite`s and `BitmapText` using the fonts registered in `BootScene`. Never use `Graphics`, shape game objects (`Rectangle`, `Arc`, `Ellipse` and the like), `Phaser.GameObjects.Text`, or emoji.
+- Draw a flat fill or line as the tinted 1x1 `px` frame of the `ui` atlas, sized with `setDisplaySize`.
+- Work in game pixels at the low internal resolution and keep positions on whole pixels. The game scales up by an integer factor with nearest-neighbour filtering (`pixelArt`, `roundPixels`, no antialiasing); never add fractional scaling or smoothing.
+- New art goes through the art pipeline below. Do not create textures at runtime.
 
-## Commands
+## Stack and commands
 
-```bash
-bun run dev      # Development server
-bun run build    # Production build
-./deploy.sh      # Build and deploy to GitHub Pages
-```
+Phaser 3.90.0 pinned exactly (Phaser 4 was deliberately not adopted; do not upgrade), TypeScript strict, Vite, Bun. Ask before adding a library.
 
-## Game Modes
+- `bun install`
+- `bun run dev` starts the dev server. In an Amp orb, `amp orb services ensure` starts it from `.amp/services.yaml` and prints the portal URL.
+- `bun run build` type-checks (`tsc`) and builds to `dist/`. It must pass with no errors.
+- `./deploy.sh` writes `public/version.json`, builds, and pushes `dist/` to the `gh-pages` branch. Run it only when asked.
+- `./ios/build-web.sh` copies the web build into the iOS shell. See `ios/README.md` for the iOS app; do not repeat it here.
 
-Three character modes with different difficulties:
+Dev aids:
 
-| Mode | Letters | Platforms | Target Movement | Wrong Letter Response |
-|------|---------|-----------|-----------------|----------------------|
-| 👦 Darby (easy) | D-A-R-B-Y | 2 low | Slow orbit (50px) | Horizontal shot |
-| 👧 Trilby (no jump) | T-R-I-L-B-Y | None | Stationary | Shake only |
-| 👨 Marvin (hard) | M-A-R-V-I-N | Full set | Large orbit (100px) + random shots | Aimed shot at player |
+- `?play=<trilby|darby|marvin>&level=<0-based>` skips the title screen.
+- `?touch` shows the touch buttons without a touch event; `?fps` shows a frame counter.
+- Keys 1, 2 and 3 in GameScene jump to that level of the current hero. They are active in every build.
+- In dev builds `window.game` is the `Phaser.Game`.
 
-## Important Behaviors (Do Not Break)
+## Scaling
 
-1. **Touch controls are primary** — multi-touch must work (move + jump simultaneously)
-2. **DARBY spelling mechanic**: 5 targets with letters D, A, R, B, Y — must shoot in order
-3. **D is always in first third** of world; other letters randomized across the rest
-4. **Wrong letter = target shoots back** at player
-5. **Health system**: 3 hearts, lose one when hit by enemy projectile
-6. **Win condition**: Spell DARBY correctly → show "YOU WIN!"
-7. **Lose condition**: Health = 0 → show "TRY AGAIN!"
-8. **Max 3 projectiles** on screen at once
-9. **Side-scrolling**: World width 2400px, camera follows player
-10. **Version polling**: App checks version.json every 30s and reloads on update
-11. **Reset button** restarts the scene
-12. **Spray power-up**: Cyan orb gives 5-projectile spread shot for 15 seconds
+`src/main.ts` picks the largest integer zoom, in device pixels, that keeps the view at least `VIEW.minH` lines tall and `VIEW.minW` wide, then sizes the canvas to fill the screen within the `VIEW` limits (208 to 240 lines tall) and centres it; it recomputes on resize and orientation change. The world is 240 px tall and the camera is bottom-aligned (`scrollY = WORLD_H - height`), so a shorter view crops only the sky. HUD and title layouts read `this.scale.width/height` and re-lay out on the scale `resize` event; keep new UI doing the same.
 
-## Code Map
+## Code map
 
-### src/main.ts
-- Phaser game config (scale, physics, scenes)
-- Version polling for auto-reload on deploy
+`src/`
 
-### src/scenes/BootScene.ts
-- Character selection screen: Darby, Trilby, Marvin
-- Passes letters and difficulty to GameScene
+- `main.ts`: game config, pixel-perfect view sizing, `version.json` polling, audio unlock.
+- `config.ts`: shared constants: world size, `VIEW`, `PHYS`, `COMBAT`, sprite cell sizes and frame indices, texture, font and scene keys, `DEPTH`, and the `EV` event names.
+- `types.ts`: `CharacterDef`, `ThemeDef`, `PlatformDef`, `GameStart`, `HudState`, `FxLetter`.
+- `vite-env.d.ts`, `types/chiptune3.d.ts`: type declarations.
 
-### src/scenes/GameScene.ts (~700 lines)
-Main gameplay file, organized as:
+`src/data/`
 
-| Section | Purpose |
-|---------|---------|
-| Constants | `WORLD_WIDTH` |
-| Class properties | Player, platforms, projectiles, targets, health, UI elements, input state |
-| `create()` | Sets up world, platforms, player, targets, camera, UI, health display |
-| `createLetterDisplays()` | Creates `_ _ _ _ _` display at top |
-| `createTargets()` | Spawns lettered targets (first letter in first third, others randomized) |
-| `createPowerUp()` | Spawns spray power-up with pulsing effect |
-| `createTouchControls()` | Creates touch buttons with scrollFactor(0) |
-| `updateTouchState()` | Reads all pointers, sets boolean input flags |
-| `update()` | Main loop: movement, jump, shoot, collisions |
-| `updateTargets()` | Target movement + random shooting (Marvin mode) |
-| `checkProjectileCollisions()` | Hit detection + correct/wrong letter logic + win condition |
-| `checkEnemyProjectileCollisions()` | Enemy projectile → player damage |
-| `onWrongLetter()` | Difficulty-specific response (shake/horizontal/aimed) |
-| `shakeTarget()` | Shake animation for Trilby mode |
-| `targetShootsHorizontal()` | Horizontal shot for Darby mode |
-| `targetShootsAtPlayer()` | Aimed shot with configurable speed |
-| `takeDamage()` | Reduces health, flashes player, checks lose condition |
-| `shoot()` / `shootSingle()` / `shootSpray()` | Player projectile spawning |
-| `collectPowerUp()` | Activates spray mode for 15 seconds |
-| `relocateTargets()` | Moves remaining active targets |
+- `characters.ts`: the three heroes: name (the word to spell), levels with theme and music track, platform layout kind, and letter-bot rules.
+- `levels.ts`: platform layouts per theme in tile coordinates (`few` and `full`).
+- `themes.json`: theme metrics (ground, platform, parallax layers, decor frames, sky colour). Generated by `tools/art/env.py`; do not hand-edit.
+- `themes.ts`: typed `THEMES` and the texture keys for a theme.
 
-## Preferred Change Patterns
+`src/scenes/`
 
-1. Add new features as small helper methods
-2. Keep `update()` short — delegate to helper methods
-3. Don't introduce new libraries without asking
-4. If splitting files, only when it clearly reduces confusion
-5. Use existing patterns (e.g., `wasPressed` for single-fire inputs)
+- `BootScene.ts`: loading bar, loads every asset, registers the bitmap fonts and global animations, handles `?play`.
+- `TitleScene.ts`: logo, scrolling background and the three hero cards.
+- `GameScene.ts`: one level: builds the world, runs the update loop, hit checks, pickups, damage, gate, win and death, pause, reset, exit and relocate. Owns `HudState`.
+- `HudScene.ts`: letter slots, hearts, spray timer, boss bar, corner buttons, touch pad, banners. Draws from `HudState` and sets the touch zones on `Controls`.
 
-## Testing Checklist
+`src/entities/`
 
-After changes, verify:
-- [ ] Touch: Can hold move + tap jump/shoot simultaneously
-- [ ] Reset button works
-- [ ] Exit button returns to character select
-- [ ] D target is in first third of world
-- [ ] Other letters (A, R, B, Y) are randomized, not in order
-- [ ] Hitting correct letter fills in display and destroys target
-- [ ] Hitting wrong letter causes target to shoot back
-- [ ] Getting hit reduces health
-- [ ] Win text appears after spelling DARBY
-- [ ] Lose text appears when health = 0
-- [ ] Spray power-up works for 15 seconds
-- [ ] Projectiles clean up off-screen
-- [ ] Camera follows player through side-scrolling world
-- [ ] Marvin mode: targets move and randomly shoot (orange warning first)
-- [ ] Darby mode: targets move slowly
-- [ ] Trilby mode: targets stationary, no shooting back
-- [ ] `bun run build` succeeds with no TypeScript errors
+- `Player.ts`: the hero: run, variable jump with coyote time and buffering, shoot pose, knockback and invulnerability flicker.
+- `LetterBot.ts`: `LetterBot` and `LetterBots`: placement, orbit, random warned shots, retaliation, relocation.
+- `Boss.ts`: the gorilla: waits off-screen, chases, jumps, winds up and swats.
+- `Bullets.ts`: fixed pools of hand-moved bullets without physics bodies, culled off-screen.
+- `Pickup.ts`: hearts, big hearts and the spray orb, and where they spawn.
+
+`src/systems/`
+
+- `Controls.ts`: keyboard plus multi-touch zones merged into one per-frame action state (`isDown`, `justPressed`).
+- `Level.ts`: ground strip, one-way platforms, decor props and the exit gate.
+- `Parallax.ts`: camera-fixed `TileSprite` background layers and distant birds.
+- `Fx.ts`: pooled one-shot effect sprites (spark, poof, boom, star).
+
+`src/audio/`
+
+- `ChiptuneMusic.ts`, `music.ts`: XM music through chiptune3; `gameMusic` persists across scenes.
+- `Sfx.ts`: every sound effect, synthesized at runtime with Web Audio. There are no sound files.
+
+## Tuning numbers
+
+- Shared numbers live in `src/config.ts`: physics in `PHYS`, combat in `COMBAT` (bullet limit, bullet speeds, invulnerability, hearts, spray duration and angles, boss HP), view limits in `VIEW`.
+- Numbers specific to one entity or scene are named constants at the top of that file, such as hit boxes, timings and placement margins in `LetterBot.ts`, `Boss.ts`, `Player.ts`, `Pickup.ts` and `HudScene.ts`.
+- Per-hero difficulty (bot height, orbit, wrong-letter response, random shots, platforms) lives in `src/data/characters.ts`.
+- Sprite cell sizes and frame indices in `CELL` and the `*_FRAME` constants must match the sheets that `art/manifest.json` produces; change them together.
+
+Add new numbers as named constants in the same places instead of inline literals.
+
+## HUD contract
+
+- GameScene creates one `HudState` per level, mutates it in place, and passes it to HudScene through `scene.launch`. HudScene reads it every frame, redraws only what changed, and never writes it.
+- HUD buttons and their keys send commands on `game.events` (`EV.cmdPause`, `EV.cmdReset`, `EV.cmdExit`, `EV.cmdRelocate`); GameScene listens and acts.
+- GameScene sends one-shot effects to the HUD on `game.events` (`EV.fxLetter` with an `FxLetter` payload in screen pixels, `EV.fxWrong`).
+- Add new events to `EV` in `src/config.ts`, and remove every listener on scene shutdown as the existing ones do.
+
+## Art pipeline
+
+- `art/manifest.json` drives `tools/art/build.py`, which converts the AI-generated high-resolution "pixel art" in `art/raw/` into true 1:1 pixel-art sheets: heroes, letter robot, gorilla, pickups, exit gate, title logo, and the iOS app icon. Run `uv run tools/art/build.py [name...]`.
+- `tools/art/handmade.py` draws the small UI sprites (bullets, sparks, stars, hearts, slots, buttons, `px`) from ASCII grids into the `ui` atlas.
+- `tools/art/fonts.py` rasterises Press Start 2P from `art/fonts-src/` into the three bitmap font sheets in `public/assets/fonts/`.
+- `tools/art/env.py` composes tiles, parallax layers, decor, poof and explosion from the CC0 ansimuz packs in `art/vendor/<pack>/` into `public/assets/env/`, `poof.png`, `boom.png` and `src/data/themes.json`. Each pack has a `SOURCE.md` with its URL and licence; add one for any new pack and credit it in `CREDITS.md`.
+- Run each tool with `uv run tools/art/<tool>.py` from the repository root. `build.py`, `handmade.py` and `fonts.py` write enlarged previews to `.amp/in/orb-backup/preview/`, and `build.py` also writes `art/out/metrics.json`.
+
+Never hand-edit a file these tools write: everything under `public/assets/`, `src/data/themes.json`, and the iOS app icon. Change the source, the script or the manifest and rebuild; a hand edit is lost on the next run.
+
+## Modes
+
+| Hero | Title blurb | Levels | Platforms | Bot height | Bot movement | Wrong letter | Random shots |
+|------|-------------|--------|-----------|------------|--------------|--------------|--------------|
+| Trilby | NO JUMPING | hills, forest | none | standing shot height | stationary | bot shakes | no |
+| Darby | EASY | hills, forest | `few` | reachable with a jump | small slow orbit | horizontal shot | no |
+| Marvin | HARD | hills, forest, jungle boss | `full` | anywhere up to the top platforms | larger, faster orbit | shot aimed at the player | yes, with an orange warning first |
+
+Trilby can still jump; her levels never need it.
+
+## Behaviours that must not break
+
+1. Multi-touch works: holding a move zone while tapping jump or shoot. Touch buttons appear after the first touch (or with `?touch`) and stay up across level restarts.
+2. Letters must be hit in the order that spells the hero's name. A correct hit pops the bot and flies its letter to its HUD slot.
+3. The first letter is always placed in the first third of the world; the other letters are shuffled across the rest and never in spelling order.
+4. A wrong letter triggers the hero's response from `characters.ts`: shake, horizontal shot, or aimed shot. Only the single shot or the centre spray bullet triggers it.
+5. The hero starts with 3 hearts and loses one per hit, followed by 1 second of invulnerability. Heart pickups add hearts up to `COMBAT.maxHealth`.
+6. At 0 hearts the HUD shows "TRY AGAIN!" and the current level restarts with 3 hearts.
+7. The player cannot fire while 3 or more of their bullets are on screen.
+8. The cyan spray orb gives a 5-bullet spread for 15 seconds, with a draining HUD timer.
+9. Spelling the name on a level that is not the last opens the exit gate at the end of the world; walking into it starts the next level with the current hearts. Finishing the last level shows "YOU WIN!", and shoot or jump then returns to the title.
+10. On Marvin's boss level the gorilla appears when it comes on screen, its HP bar shows, contact and swats hurt, and defeating it wins.
+11. Pause (P), reset (R, restarts the level with 3 hearts), exit (Esc, back to the title) and relocate (T, moves the remaining bots; hidden on the boss level) work from both the corner buttons and the keys.
+12. The page polls `version.json` every 30 seconds and reloads when the version changes.
+13. The camera follows the hero through the side-scrolling world, and nothing is lost at any view size within the `VIEW` limits.
+
+## Testing checklist
+
+Run `bun run build`, then check the change in the running game. Open the dev server at an iPad-like viewport (1180x820 at scale 2, which gives a 337x234 view) and a phone-like one (844x390 at scale 3) and look at screenshots of each state you changed. `agent-browser`'s `keydown` sends keyCode 0, which Phaser ignores; dispatch `KeyboardEvent`s with a real `keyCode` through `eval` instead.
+
+- [ ] `bun run build` passes.
+- [ ] No `Graphics`, shape objects, `Text` objects or emoji were added; edges are crisp at both viewports.
+- [ ] Touch: hold a move zone and tap jump or shoot at the same time.
+- [ ] Title: all three cards fit and start their hero.
+- [ ] First letter is in the first third; the others are out of order.
+- [ ] Correct letter fills its slot; wrong letter gives the hero's response.
+- [ ] A hit costs one heart; 0 hearts shows TRY AGAIN! and restarts the same level with 3 hearts.
+- [ ] Spray orb gives the spread for 15 seconds.
+- [ ] Gate opens after spelling and leads to the next level; the last level shows YOU WIN!.
+- [ ] Marvin: bots orbit, warn orange and fire; the boss level plays to a win.
+- [ ] Trilby: bots stay still and only shake.
+- [ ] Pause, reset, exit and relocate work by button and by key.
+- [ ] `?fps` shows a steady frame rate.

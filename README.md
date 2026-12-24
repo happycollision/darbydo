@@ -1,80 +1,60 @@
 # Darby Do!
 
-A simple Megaman-style platformer for a 4-year-old, built with Phaser 3 + TypeScript + Vite.
+Darby Do! is a Mega Man style side-scroller made for three kids: Trilby, Darby and Marvin. Each one plays as themselves and shoots floating letter robots in the order that spells their name. It is drawn as 16-bit pixel art at a low resolution and scaled up in whole steps, and it is built to be played on an iPad with touch controls.
 
-**Play it:** https://happycollision.github.io/darbydo/
+Play it at https://happycollision.github.io/darbydo/
 
-## Game Modes
+## Characters
 
-Choose your character at the start screen:
+Pick a hero on the title screen.
 
-| Mode | Difficulty | Letters | Notes |
-|------|------------|---------|-------|
-| 👦 **Darby** | Easy | D-A-R-B-Y | Targets move slowly, shoot horizontal |
-| 👧 **Trilby** | No jumping | T-R-I-L-B-Y | Stationary targets, just shake when wrong |
-| 👨 **Marvin** | Hard | M-A-R-V-I-N | Targets move fast, shoot aimed + randomly |
+| Hero | Difficulty | Levels | What changes |
+|------|------------|--------|--------------|
+| Trilby | No jumping | 2 | No platforms. The robots float at standing height and stay still. A wrong letter only makes the robot shake. |
+| Darby | Easy | 2 | A few low platforms. The robots drift in small circles and shoot straight back after a wrong letter. |
+| Marvin | Hard | 3 | Platforms everywhere. The robots fly in wider circles, shoot at you after a wrong letter, and sometimes flash orange and fire on their own. The last level is a gorilla boss. |
 
-## Goal
+## How to play
 
-Spell the name by shooting letter targets **in order**! The first letter is always in the first third of the level.
+Shoot the letters in order. Each correct letter flies up into its slot at the top of the screen. When the name is spelled, the gate at the end of the level opens; walk into it to go to the next level. Spelling the name on the last level (or beating the gorilla) wins the game.
 
-- ✅ Hit the correct letter → it fills in at the top
-- ❌ Hit the wrong letter → response varies by difficulty
-- 💔 Lose all 3 hearts → Game Over
+You have 3 hearts and lose one each time something hits you, followed by a second of safety. Hearts and big hearts along the way give more. If you run out, the level starts again with 3 hearts. The cyan orb gives a five-way spread shot for 15 seconds. You cannot fire again while 3 of your shots are still on screen.
 
 ## Controls
 
-**Keyboard:**
-- Arrow keys: move left/right, jump (up)
-- Space: shoot
+| Action | Keyboard | Touch |
+|--------|----------|-------|
+| Move | Left/Right arrows or A/D | Left and right buttons, bottom left |
+| Jump | Up arrow, W or Z | Jump button, bottom right |
+| Shoot | Space or X | Shoot button, bottom right |
+| Pause | P | Pause button, top right |
+| Restart the level | R | Restart button, top left |
+| Back to the title | Esc | Exit button, top left |
+| Move the remaining letters | T | Shuffle button, top right |
 
-**Touch (iPad):**
-- Left/Right buttons: move
-- JUMP button: jump
-- SHOOT button: fire projectile
-- ✕ (top left): exit to character select
-- ↺ (top left): reset game
-- 🎯 (top right): relocate remaining targets
-
-## Power-Up
-
-Collect the **cyan pulsing orb** to activate **Spray Mode** for 15 seconds — shoots 5 projectiles in a spread!
+On the title screen, Left/Right and Enter or Space pick a hero, or press 1, 2 or 3. The touch buttons appear after the first touch, and you can hold a move button while pressing jump or shoot.
 
 ## Development
 
 ```bash
 bun install
-bun run dev      # Start dev server
-bun run build    # Build for production
+bun run dev      # dev server
+bun run build    # type-check and build to dist/
+./deploy.sh      # build and publish to the gh-pages branch
 ```
 
-## Deploy
+The game is Phaser 3.90.0 (pinned), TypeScript and Vite. The published page checks `version.json` every 30 seconds and reloads itself after a new deploy, so iPads pick up updates without a manual refresh.
 
-```bash
-./deploy.sh      # Builds, bumps version, pushes to gh-pages
-```
+While developing, `?play=trilby&level=0` (or `darby`, `marvin`, with a 0-based level) skips the title screen, `?touch` shows the touch buttons on a desktop, and `?fps` shows the frame rate. In a game, the 1, 2 and 3 keys jump to that level.
 
-The game auto-reloads on iPads when a new version is deployed (polls version.json every 30s).
+## Art
 
-## Code Map
+The heroes, letter robot, gorilla, pickups, gate, logo and app icon started as AI-generated images in `art/raw/`. `tools/art/build.py` turns them into true 1:1 pixel art following `art/manifest.json`. The small UI sprites are drawn as ASCII grids in `tools/art/handmade.py`, and `tools/art/fonts.py` makes bitmap fonts from Press Start 2P. Backgrounds, tiles and effects come from free CC0 packs by ansimuz in `art/vendor/` and are assembled by `tools/art/env.py`. Each tool runs with `uv run tools/art/<tool>.py`, and the images in `public/assets/` are their output.
 
-| File | Purpose |
-|------|---------|
-| `src/main.ts` | Phaser config, scale/physics settings, version polling |
-| `src/scenes/BootScene.ts` | Character selection screen |
-| `src/scenes/GameScene.ts` | All gameplay: player, platforms, targets, health, controls |
+## iOS app
 
-### Main Tunables (in GameScene.ts)
+`ios/` holds a small iOS and iPadOS app that runs the same web build offline in a full-screen web view, for private TestFlight builds. See [ios/README.md](ios/README.md) for how to build and upload it.
 
-- `WORLD_WIDTH` — side-scrolling world size (default: 2400)
-- `MAX_PROJECTILES` — max bullets on screen (default: 3)
-- Jump velocity: `-550`
-- Move speed: `200`
-- Projectile speed: `400` (retaliation), `150` (random shots)
-- Health: 3 hearts
+## Credits
 
-## Future Ideas
-
-- [ ] Add sprite for the player (photos of the kids!)
-- [ ] Add sound effects
-- [ ] Collectible items
+Music by Drozerix, environment art by ansimuz, and the Press Start 2P font. See [CREDITS.md](CREDITS.md) for details and licences.
