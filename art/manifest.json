@@ -55,7 +55,7 @@
     "name": "trilby",
     "src": "art/raw/trilby.png",
     "kind": "grid",
-    "scale": 7.4,
+    "scale": 9.2,
     "cols": 5,
     "rows": 2,
     "cell": [64, 64],
@@ -65,9 +65,9 @@
     "touchups": [
       {
         "frames": [0],
-        "at": [31, 38],
+        "at": [35, 42],
         "colors": { "0": "#fbbb8f", "k": "#090f1f" },
-        "grid": ["00..k00k", "....0kk0"]
+        "grid": ["k00k", "0kk0"]
       }
     ],
     "maxColors": 16,
@@ -77,7 +77,7 @@
     "name": "marvin",
     "src": "art/raw/marvin.png",
     "kind": "grid",
-    "scale": 7.4,
+    "scale": 6.5,
     "cols": 5,
     "rows": 2,
     "cell": [64, 64],
@@ -87,15 +87,15 @@
     "touchups": [
       {
         "frames": [0],
-        "at": [33, 37],
+        "at": [34, 31],
         "colors": { "0": "#fcc18e", "k": "#070b19" },
-        "grid": ["0k00k0", "00kk00"]
+        "grid": ["k00k", "0kk0"]
       },
       {
         "frames": [8],
-        "at": [29, 40],
+        "at": [31, 39],
         "colors": { "0": "#fcc18e", "k": "#070b19" },
-        "grid": ["00000000", "0kk000kk", "000k0k0.", "0kk000kk", "0000000."]
+        "grid": ["kk000kk", "00k0k00", "kk000kk"]
       }
     ],
     "maxColors": 16,
@@ -225,7 +225,7 @@
     "name": "marvin-blaster",
     "src": "art/raw/marvin-blaster.png",
     "kind": "grid",
-    "scale": 7.9,
+    "scale": 6.8,
     "rows": 2,
     "rowFrames": [4, 4],
     "take": [0, 1, 2, 3, 5, 6, 7],
@@ -233,6 +233,14 @@
     "align": "bottom",
     "airborne": [4],
     "anchor": "head",
+    "touchups": [
+      {
+        "frames": [0],
+        "at": [35, 33],
+        "colors": { "0": "#fcc18e", "k": "#070b19" },
+        "grid": ["k00k", "0kk0"]
+      }
+    ],
     "paletteFrom": "marvin",
     "extraColors": 6,
     "maxColors": 22,
@@ -242,7 +250,7 @@
     "name": "marvin-slingshot",
     "src": "art/raw/marvin-slingshot.png",
     "kind": "grid",
-    "scale": 7.4,
+    "scale": 6.4,
     "rows": 2,
     "rowFrames": [4, 4],
     "take": [0, 1, 2, 3, 4, 6, 7],
@@ -250,6 +258,14 @@
     "align": "bottom",
     "airborne": [4],
     "anchor": "head",
+    "touchups": [
+      {
+        "frames": [0],
+        "at": [38, 33],
+        "colors": { "0": "#fcc18e", "k": "#070b19" },
+        "grid": ["k"]
+      }
+    ],
     "paletteFrom": "marvin",
     "extraColors": 6,
     "maxColors": 22,
@@ -259,7 +275,7 @@
     "name": "trilby-blaster",
     "src": "art/raw/trilby-blaster.png",
     "kind": "grid",
-    "scale": 8.2,
+    "scale": 9.6,
     "rows": 2,
     "rowFrames": [4, 3],
     "take": [0, 1, 2, 3, 4, 5, 6],
@@ -267,16 +283,16 @@
     "align": "bottom",
     "airborne": [4],
     "anchor": "head",
-    "paletteFrom": "trilby",
-    "extraColors": 6,
     "touchups": [
       {
         "frames": [0],
-        "at": [36, 39],
+        "at": [36, 42],
         "colors": { "0": "#fbbb8f", "k": "#090f1f" },
         "grid": ["k00k", "0kk0"]
       }
     ],
+    "paletteFrom": "trilby",
+    "extraColors": 6,
     "maxColors": 22,
     "out": "public/assets/sprites/trilby-blaster.png"
   },
@@ -284,7 +300,7 @@
     "name": "trilby-slingshot",
     "src": "art/raw/trilby-slingshot.png",
     "kind": "grid",
-    "scale": 7.6,
+    "scale": 8.9,
     "rows": 2,
     "rowFrames": [4, 3],
     "take": [0, 1, 2, 3, 4, 5, 6],
@@ -292,17 +308,17 @@
     "align": "bottom",
     "airborne": [4],
     "anchor": "head",
-    "paletteFrom": "trilby",
-    "extraColors": 6,
-    "foldToBase": ["#fba485"],
     "touchups": [
       {
         "frames": [0],
-        "at": [35, 38],
+        "at": [35, 41],
         "colors": { "0": "#fbbb8f", "k": "#090f1f" },
-        "grid": ["k00k", "0kk0"]
+        "grid": ["0....", "0k00k", ".0kk0"]
       }
     ],
+    "paletteFrom": "trilby",
+    "extraColors": 6,
+    "foldToBase": ["#fba485"],
     "maxColors": 22,
     "out": "public/assets/sprites/trilby-slingshot.png"
   },

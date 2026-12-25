@@ -18,6 +18,8 @@ const ANGRY_MS = 600
 const LOW_TOP_Y = GROUND_Y - 60
 /** Extra height a jump from the ground comfortably adds to the shot. */
 const GROUND_JUMP_REACH = 40
+/** 'ground' bots hover at the standing shot height, but never lower than this above the ground. */
+const GROUND_BOT_MIN_UP = 22
 /** A platform counts for reach when it is this close horizontally. */
 const SHOT_RANGE_X = 150
 const FIRST_MIN_X = 110
@@ -202,7 +204,7 @@ export class LetterBots {
     const v = this.rules.orbitRadius * 0.6
     const standShotY = GROUND_Y - this.shotUp
     const bottom = standShotY + 2 - v
-    if (this.rules.height === 'ground') return standShotY
+    if (this.rules.height === 'ground') return Math.min(standShotY, GROUND_Y - GROUND_BOT_MIN_UP)
     let top = LOW_TOP_Y
     if (this.rules.height === 'any') {
       top = GROUND_Y - this.shotUp - GROUND_JUMP_REACH

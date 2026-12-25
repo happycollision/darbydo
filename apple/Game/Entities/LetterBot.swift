@@ -14,6 +14,8 @@ private let ANGRY_MS: Double = 600
 private let LOW_TOP_Y: CGFloat = GROUND_Y - 60
 /// Extra height a jump from the ground comfortably adds to the shot.
 private let GROUND_JUMP_REACH: CGFloat = 40
+/// 'ground' bots hover at the standing shot height, but never lower than this above the ground.
+private let GROUND_BOT_MIN_UP: CGFloat = 22
 /// A platform counts for reach when it is this close horizontally.
 private let SHOT_RANGE_X: CGFloat = 150
 private let FIRST_MIN_X: CGFloat = 110
@@ -225,7 +227,7 @@ final class LetterBots {
     let v = rules.orbitRadius * 0.6
     let standShotY = GROUND_Y - shotUp
     let bottom = standShotY + 2 - v
-    if rules.height == .ground { return standShotY }
+    if rules.height == .ground { return min(standShotY, GROUND_Y - GROUND_BOT_MIN_UP) }
     var top = LOW_TOP_Y
     if rules.height == .any {
       top = GROUND_Y - shotUp - GROUND_JUMP_REACH

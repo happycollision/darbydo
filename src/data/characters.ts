@@ -10,12 +10,12 @@ export const CHARACTERS: Record<CharacterKey, CharacterDef> = {
     blurb: 'NO JUMPING',
     stars: 1,
     hero: {
-      body: { w: 14, h: 34 },
+      body: { w: 14, h: 30 },
       muzzle: {
         // Fingertip, fork centre and barrel tip, measured on the throw and fire frames.
-        acorn: { up: 22, forward: 17 },
-        slingshot: { up: 26, forward: 18 },
-        blaster: { up: 23, forward: 24 },
+        acorn: { up: 18, forward: 14 },
+        slingshot: { up: 24, forward: 17 },
+        blaster: { up: 21, forward: 21 },
       },
     },
     levels: [
@@ -52,12 +52,12 @@ export const CHARACTERS: Record<CharacterKey, CharacterDef> = {
     blurb: 'HARD',
     stars: 3,
     hero: {
-      body: { w: 14, h: 40 },
+      body: { w: 14, h: 46 },
       muzzle: {
         // Fingertip, fork centre and barrel tip, measured on the throw and fire frames.
-        acorn: { up: 27, forward: 19 },
-        slingshot: { up: 31, forward: 21 },
-        blaster: { up: 26, forward: 26 },
+        acorn: { up: 28, forward: 23 },
+        slingshot: { up: 33, forward: 23 },
+        blaster: { up: 30, forward: 30 },
       },
     },
     levels: [

@@ -12,12 +12,12 @@ let CHARACTERS: [CharacterKey: CharacterDef] = [
     blurb: "NO JUMPING",
     stars: 1,
     levels: [LevelDef(theme: .hills, music: 1), LevelDef(theme: .forest, music: 2)],
-    body: CGSize(width: 14, height: 34),
+    body: CGSize(width: 14, height: 30),
     // Fingertip, fork centre and barrel tip, measured on the throw and fire frames.
     muzzle: [
-      .acorn: Muzzle(up: 22, forward: 17),
-      .slingshot: Muzzle(up: 26, forward: 18),
-      .blaster: Muzzle(up: 23, forward: 24),
+      .acorn: Muzzle(up: 18, forward: 14),
+      .slingshot: Muzzle(up: 24, forward: 17),
+      .blaster: Muzzle(up: 21, forward: 21),
     ],
     platforms: .none,
     bots: BotRules(height: .ground, orbitRadius: 0, orbitDegPerSec: 0, wrongResponse: .shake, randomShots: false)
@@ -47,11 +47,11 @@ let CHARACTERS: [CharacterKey: CharacterDef] = [
       LevelDef(theme: .forest, music: 2),
       LevelDef(theme: .jungle, boss: true, music: 3),
     ],
-    body: CGSize(width: 14, height: 40),
+    body: CGSize(width: 14, height: 46),
     muzzle: [
-      .acorn: Muzzle(up: 27, forward: 19),
-      .slingshot: Muzzle(up: 31, forward: 21),
-      .blaster: Muzzle(up: 26, forward: 26),
+      .acorn: Muzzle(up: 28, forward: 23),
+      .slingshot: Muzzle(up: 33, forward: 23),
+      .blaster: Muzzle(up: 30, forward: 30),
     ],
     platforms: .full,
     bots: BotRules(height: .any, orbitRadius: 40, orbitDegPerSec: 48, wrongResponse: .aimed, randomShots: true)

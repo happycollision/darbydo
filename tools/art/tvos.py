@@ -58,8 +58,8 @@ HEROES = ("trilby", "darby", "marvin")  # left to right, youngest first
 # A design is laid out on a DESIGN_W x DESIGN_H box; the canvas of each output
 # is that box centred, grown to the output's aspect, so wider or taller outputs
 # just show more of the hills. Rows are measured from the top of the box.
-SURFACE = 106          # box row the ground surface (and the kids' feet) sits on
-LOGO_TOP = 8           # box row of the logo's top edge
+SURFACE = 109          # box row the ground surface (and the kids' feet) sits on
+LOGO_TOP = 6           # box row of the logo's top edge
 ICON_KID_GAP = 4       # empty columns between neighbouring kids (icon)
 SHELF_KID_GAP = 14     # wider on the Top Shelf, so the run reads as a chase
 

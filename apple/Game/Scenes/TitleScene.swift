@@ -12,6 +12,8 @@ private enum TITLE {
   static let CARD_GAP: CGFloat = 4
   static let CARD_MAX_W: CGFloat = 112
   static let BIG_LETTER_SPACING: CGFloat = -2
+  /// Room a card leaves above its hero's feet: the tallest pose shown (Marvin, 53 px) plus a pixel.
+  static let HERO_ROOM: CGFloat = 54
   static let PANEL: UInt32 = 0x10183a
   static let PANEL_SELECTED: UInt32 = 0x2a3f8a
   static let BORDER: UInt32 = 0x4a5a8a
@@ -339,7 +341,7 @@ final class TitleScene: PixelScene {
     card.name.place(cx - floor(card.name.width / 2), y)
     y -= 1
     card.hero.place(cx, y)
-    let heroTop = y - (CELL.hero.height * 0.75).rounded()
+    let heroTop = y - TITLE.HERO_ROOM
     let star = Assets.ui("star_0").size()
     let starsLeft = cx - floor((star.width * 3 + 2) / 2)
     for (i, s) in card.stars.enumerated() {

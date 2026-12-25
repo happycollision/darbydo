@@ -10,6 +10,8 @@ const SCROLL_SPEED = 12 // px/s of the nearest layer
 const CARD_GAP = 4
 const CARD_MAX_W = 112
 const BIG_LETTER_SPACING = -2
+/** Room a card leaves above its hero's feet: the tallest pose shown (Marvin, 53 px) plus a pixel. */
+const HERO_ROOM = 54
 const PANEL = 0x10183a
 const PANEL_SELECTED = 0x2a3f8a
 const BORDER = 0x4a5a8a
@@ -144,7 +146,7 @@ export class TitleScene extends Phaser.Scene {
     card.name.setPosition(cx - Math.floor(card.name.width / 2), y)
     y -= 1
     card.hero.setPosition(cx, y)
-    const heroTop = y - Math.round(card.hero.height * 0.75)
+    const heroTop = y - HERO_ROOM
     const starW = this.textures.getFrame(TEX.ui, 'star_0').width
     const starH = this.textures.getFrame(TEX.ui, 'star_0').height
     const starsLeft = cx - Math.floor((starW * 3 + 2) / 2)
