@@ -65,9 +65,9 @@
     "touchups": [
       {
         "frames": [0],
-        "at": [33, 38],
+        "at": [31, 38],
         "colors": { "0": "#fbbb8f", "k": "#090f1f" },
-        "grid": ["0k00k0", "00kk00"]
+        "grid": ["00..k00k", "....0kk0"]
       }
     ],
     "maxColors": 16,
@@ -269,6 +269,14 @@
     "anchor": "head",
     "paletteFrom": "trilby",
     "extraColors": 6,
+    "touchups": [
+      {
+        "frames": [0],
+        "at": [36, 39],
+        "colors": { "0": "#fbbb8f", "k": "#090f1f" },
+        "grid": ["k00k", "0kk0"]
+      }
+    ],
     "maxColors": 22,
     "out": "public/assets/sprites/trilby-blaster.png"
   },
@@ -287,6 +295,14 @@
     "paletteFrom": "trilby",
     "extraColors": 6,
     "foldToBase": ["#fba485"],
+    "touchups": [
+      {
+        "frames": [0],
+        "at": [35, 38],
+        "colors": { "0": "#fbbb8f", "k": "#090f1f" },
+        "grid": ["k00k", "0kk0"]
+      }
+    ],
     "maxColors": 22,
     "out": "public/assets/sprites/trilby-slingshot.png"
   },
