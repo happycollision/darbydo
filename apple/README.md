@@ -45,7 +45,7 @@ The touch buttons never show on Apple TV. On iPhone and iPad they show while no 
 - `Game/Config.swift`, `Types.swift`, `Data/`: ports of `src/config.ts`, `src/types.ts` and `src/data/`.
 - `Game/Scenes/`, `Entities/`, `Systems/`, `UI/`: ports of the web files with the same names. `UI/Hud.swift` is `HudScene.ts` plus the pause menu.
 - `Game/Input/`: `Controls` merges every source into one per-frame state. Sources: `GamepadSource` (controllers and the Siri Remote), `KeyboardSource`, the touch pad, and `ScriptSource` for tests.
-- `Game/Audio/`: `Sfx` and `Music` play the files in `Audio/`.
+- `Game/Audio/`: `Sfx` and `Music` play the files in `Audio/`. They use the ambient audio session, as games usually do: on iPhone and iPad, Silent Mode silences the game, and it plays along with the user's own music instead of stopping it.
 - `Audio/`: music (`music/track1-3.m4a`) and sound effects (`sfx/*.wav`), rendered from the web game by `tools/audio/render-music.sh` and `tools/audio/render-sfx.sh`. Rerun them after changing a tune or a recipe in `src/audio/Sfx.ts`.
 - `tvOS/Assets.xcassets`: the Apple TV layered icon and Top Shelf images, written by `uv run tools/art/tvos.py`. The iPhone and iPad icon comes from `../ios/DarbyDo/Assets.xcassets`, written by `tools/art/build.py`.
 
