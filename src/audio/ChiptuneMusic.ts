@@ -10,6 +10,7 @@
 // - augmented_emotions.xm (Level 3) - https://modarchive.org/module.php?172184
 
 import { ChiptuneJsPlayer } from 'chiptune3'
+import { audioContext } from './Sfx'
 
 // Map level numbers to .xm file paths
 const LEVEL_TRACKS: Record<number, string> = {
@@ -24,44 +25,39 @@ export class ChiptuneMusic {
   private currentLevel = 0
   private volume = 0.5
   private initialized = false
+  /** The tune to start as soon as the player can play. */
   private pendingPlay: number | null = null
 
   constructor() {}
 
-  private initPlayer(): Promise<void> {
-    return new Promise((resolve) => {
-      if (this.player && this.initialized) {
-        resolve()
-        return
-      }
+  /**
+   * Creates the player on the page's one AudioContext, the one the sound effects
+   * use. A browser only lets a context make sound once a tap or key press has
+   * started it, and main.ts does that for this context on every tap and key press.
+   * A context of the player's own would never be started.
+   */
+  private initPlayer(context: AudioContext) {
+    const player = new ChiptuneJsPlayer({
+      repeatCount: -1, // Loop forever
+      context,
+    })
+    // Given a context, chiptune3 leaves its output unconnected.
+    player.gain.connect(context.destination)
+    this.player = player
 
-      this.player = new ChiptuneJsPlayer({
-        repeatCount: -1, // Loop forever
-      })
+    player.onInitialized(() => {
+      this.initialized = true
+      player.setVol(this.volume)
+      this.resume()
+    })
 
-      this.player.onInitialized(() => {
-        this.initialized = true
-        if (this.player) {
-          this.player.setVol(this.volume)
-        }
-        resolve()
+    player.onEnded(() => {
+      // Track ended (shouldn't happen with repeatCount -1)
+      this.isPlaying = false
+    })
 
-        // If there was a pending play request, execute it now
-        if (this.pendingPlay !== null) {
-          const level = this.pendingPlay
-          this.pendingPlay = null
-          this.playTrack(level)
-        }
-      })
-
-      this.player.onEnded(() => {
-        // Track ended (shouldn't happen with repeatCount -1)
-        this.isPlaying = false
-      })
-
-      this.player.onError((err: { type: string }) => {
-        console.error('Chiptune player error:', err.type)
-      })
+    player.onError((err: { type: string }) => {
+      console.error('Chiptune player error:', err.type)
     })
   }
 
@@ -74,6 +70,25 @@ export class ChiptuneMusic {
     this.currentLevel = level
   }
 
+  /**
+   * Starts the waiting tune if it can start now. `play` calls this, and main.ts
+   * calls it on every tap and key press, because the audio context does not exist
+   * before the first one (a level opened with `?play=` starts without one).
+   */
+  resume() {
+    if (this.pendingPlay === null) return
+    const context = audioContext()
+    if (!context) return
+    if (!this.player) {
+      this.initPlayer(context)
+      return
+    }
+    if (!this.initialized) return
+    const level = this.pendingPlay
+    this.pendingPlay = null
+    this.playTrack(level)
+  }
+
   play(level: number) {
     // If already playing the same level, don't restart
     if (this.isPlaying && this.currentLevel === level) return
@@ -81,14 +96,8 @@ export class ChiptuneMusic {
     // Stop current playback
     this.stop()
 
-    if (!this.player || !this.initialized) {
-      // Queue the play request for after initialization
-      this.pendingPlay = level
-      this.initPlayer()
-      return
-    }
-
-    this.playTrack(level)
+    this.pendingPlay = level
+    this.resume()
   }
 
   stop() {

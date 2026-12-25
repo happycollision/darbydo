@@ -4,6 +4,7 @@ import { BootScene } from './scenes/BootScene'
 import { TitleScene } from './scenes/TitleScene'
 import { GameScene } from './scenes/GameScene'
 import { HudScene } from './scenes/HudScene'
+import { gameMusic } from './audio/music'
 import { sfx } from './audio/Sfx'
 
 async function checkForUpdates() {
@@ -91,5 +92,9 @@ window.addEventListener('resize', queueResize)
 window.addEventListener('orientationchange', () => setTimeout(queueResize, 250))
 window.visualViewport?.addEventListener('resize', queueResize)
 
-const unlockAudio = () => sfx.unlock()
+// A tap or key press creates and starts the audio context, then starts any tune waiting for it.
+const unlockAudio = () => {
+  sfx.unlock()
+  gameMusic.resume()
+}
 for (const type of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(type, unlockAudio, { passive: true })

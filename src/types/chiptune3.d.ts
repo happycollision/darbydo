@@ -36,6 +36,8 @@ declare module 'chiptune3' {
     order?: number
     pattern?: number
     row?: number
+    /** Output of the player. With a custom context it is not connected to anything. */
+    gain: GainNode
 
     constructor(cfg?: ChiptuneJsConfig)
 

@@ -195,6 +195,11 @@ const RECIPES: Record<SfxName, () => void> = {
   },
 }
 
+/** The page's one AudioContext, shared with the music. Null until the first `sfx.unlock()`. */
+export function audioContext(): AudioContext | null {
+  return audio?.ctx ?? null
+}
+
 export const SFX_NAMES = Object.keys(RECIPES) as SfxName[]
 
 /**

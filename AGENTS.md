@@ -75,6 +75,7 @@ Dev aids:
 
 - `ChiptuneMusic.ts`, `music.ts`: XM music through chiptune3; `gameMusic` persists across scenes.
 - `Sfx.ts`: every sound effect, synthesized at runtime with Web Audio. There are no sound files.
+- The music and the effects share one `AudioContext`, created by `sfx.unlock()`. A browser lets a context make sound only after a tap or key press has started it, and `main.ts` does that on every tap and key press. Never create a second context: nothing would start it, and Safari would keep it silent.
 
 ## Tuning numbers
 
@@ -155,4 +156,5 @@ Run `bun run build`, then check the change in the running game. Open the dev ser
 - [ ] Marvin: bots orbit, warn orange and fire; the boss level plays to a win.
 - [ ] Trilby: bots stay still and only shake.
 - [ ] Pause, reset, exit and relocate work by button and by key.
+- [ ] Music starts in a level after the first tap or key press, also when the level was opened with `?play=`; effects still play.
 - [ ] `?fps` shows a steady frame rate.
