@@ -6,6 +6,8 @@ import SpriteKit
 
 private let BIRD_COUNT = 3
 private let BIRD_FACTOR: CGFloat = 0.15
+/// px/s leftward. Faster than the hero's run times BIRD_FACTOR, so a bird never drifts tail-first across the screen.
+private let BIRD_SPEED: (min: CGFloat, max: CGFloat) = (16, 24)
 
 private final class Bird {
   let sprite: SKSpriteNode
@@ -54,7 +56,7 @@ final class Parallax {
       sprite.texture = frames[0]
       sprite.run(.repeatForever(.animate(with: frames, timePerFrame: 1 / bird.fps)))
       root.addChild(sprite)
-      birds.append(Bird(sprite: sprite, x: phaserBetween(0, 600), speed: phaserBetween(8, 16)))
+      birds.append(Bird(sprite: sprite, x: phaserBetween(0, 600), speed: phaserBetween(BIRD_SPEED.min, BIRD_SPEED.max)))
     }
     resize(width: scene.viewW, height: scene.viewH)
   }

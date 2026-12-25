@@ -5,6 +5,8 @@ import type { ThemeKey } from '../types'
 
 const BIRD_COUNT = 3
 const BIRD_FACTOR = 0.15
+/** px/s leftward. Faster than the hero's run times BIRD_FACTOR, so a bird never drifts tail-first across the screen. */
+const BIRD_SPEED = { min: 16, max: 24 }
 
 interface Bird {
   sprite: Phaser.GameObjects.Sprite
@@ -38,7 +40,7 @@ export class Parallax {
         .setScrollFactor(0)
         .setDepth(DEPTH.bg + 1)
         .play({ key: 'bird', startFrame: i % 2 })
-      this.birds.push({ sprite, x: Phaser.Math.Between(0, 600), speed: Phaser.Math.Between(8, 16) })
+      this.birds.push({ sprite, x: Phaser.Math.Between(0, 600), speed: Phaser.Math.Between(BIRD_SPEED.min, BIRD_SPEED.max) })
     }
     this.resize()
   }
