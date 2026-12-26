@@ -1,6 +1,6 @@
 // One level: builds the world, runs the update loop, shooting per weapon, the weapon timer,
 // hit checks, pickups, damage, gate, win and death, pause, reset, exit and relocate.
-// Owns `HudState`. Port of src/scenes/GameScene.ts.
+// Owns `HudState`.
 //
 // Every world object lives under `worldNode`, which is placed at minus the camera scroll.
 // The parallax layers and the win stars are fixed to the screen. Gameplay timing runs on
@@ -14,15 +14,15 @@ private let MAX_FRAME_MS: Double = 50
 private let CAM_ZONE = (left: CGFloat(0.35), right: CGFloat(0.5))
 private let DEATH_RESTART_MS: Double = 1500
 private let WIN_EXIT_DELAY_MS: Double = 2000
-/// From the boss's last hit to the win (an inline 1500 in GameScene.ts).
+/// From the boss's last hit to the win.
 private let BOSS_COMPLETE_MS: Double = 1500
-/// The camera fade into the gate (an inline 300 in GameScene.ts).
+/// The camera fade into the gate.
 private let GATE_FADE_MS: Double = 300
 private let ENEMY_BULLET_HALF: CGFloat = 3
 private let PLAYER_BULLET_POOL = COMBAT.maxPlayerBullets - 1 + COMBAT.slingshotAngles.count
 private let ENEMY_BULLET_POOL = 12
 private let SHAKE = (hurt: (ms: 140.0, k: CGFloat(0.012)), bossHit: (ms: 60.0, k: CGFloat(0.004)))
-/// The win screen's falling stars (the web game's particle emitter).
+/// The win screen's falling stars.
 private let STARS = (y: CGFloat(-8), speedY: (min: CGFloat(30), max: CGFloat(70)), speedX: (min: CGFloat(-10), max: CGFloat(10)),
                      lifespanMs: 6000.0, frequencyMs: 90.0)
 private let STAR_FRAMES = ["star_0", "star_1", "star_2", "star_3"]
@@ -32,7 +32,7 @@ private let PHYSICS_STEP: Double = 1.0 / 60
 /// hair short do not alternate between zero and two steps. The accumulator may go slightly negative.
 private let PHYSICS_SLACK: Double = 0.002
 
-/// What the web game reads from `cameras.main`: scroll and view size in game pixels.
+/// The camera's scroll and view size, in game pixels.
 struct Camera {
   var scrollX: CGFloat
   var scrollY: CGFloat
@@ -45,7 +45,7 @@ func phaserBetween(_ lo: CGFloat, _ hi: CGFloat) -> CGFloat {
   (CGFloat.random(in: 0..<1) * (hi - lo + 1) + lo).rounded(.down)
 }
 
-/// `Phaser.Math.Wrap`.
+/// Same result as Phaser's `Math.Wrap`: `value` wrapped into the range `lo` to `hi`, excluding `hi`.
 func phaserWrap(_ value: CGFloat, _ lo: CGFloat, _ hi: CGFloat) -> CGFloat {
   let range = hi - lo
   return lo + ((value - lo).truncatingRemainder(dividingBy: range) + range).truncatingRemainder(dividingBy: range)
@@ -100,7 +100,7 @@ final class GameScene: PixelScene {
   private var scrollY: CGFloat = 0
   private var shakeUntil: Double = 0
   private var shakeK: CGFloat = 0
-  /// The web game's `time.delayedCall`s and the gate fade, on the game clock.
+  /// Delayed steps (the restart after a death, the win after a boss, the gate fade), on the game clock.
   private var restartAt: Double?
   private var bossCompleteAt: Double?
   private var fadeStartedAt: Double?
@@ -311,7 +311,7 @@ final class GameScene: PixelScene {
   }
 
   /// Places the world at minus the scroll, plus the camera shake. The shake moves everything
-  /// the web game's main camera draws (world, parallax, win stars) but not the HUD.
+  /// the main camera draws (world, parallax, win stars) but not the HUD.
   private func applyCamera() {
     var ox: CGFloat = 0
     var oy: CGFloat = 0
@@ -324,7 +324,7 @@ final class GameScene: PixelScene {
     starsNode.place(ox, oy)
   }
 
-  /// `cameras.main.shake`: ignored while a shake is still running, as in Phaser.
+  /// Starts a camera shake for `ms` milliseconds. Ignored while a shake is still running.
   private func shake(_ ms: Double, _ k: CGFloat) {
     if clock < shakeUntil { return }
     shakeUntil = clock + ms

@@ -1,7 +1,6 @@
-// Background music: the web game's three tracker tunes, rendered once through by
-// tools/audio/render-music.sh to Audio/music/track<n>.m4a (with the web game's 0.5
-// music gain applied) and looped here. Every tune restarts at its first order, so
-// looping the file plays like the web game's endless repeat.
+// Background music: three tracker tunes, rendered once by tools/audio/render-music.sh
+// to Audio/music/track<n>.m4a (with the 0.5 music gain applied) and looped here. Every
+// tune restarts at its first order, so looping the file plays the tune again from its start.
 //
 // While the user's own music is playing on iPhone or iPad, the game's music stays
 // silent and the effects still play (Apple's "secondary audio" hint for games).

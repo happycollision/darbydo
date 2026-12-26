@@ -1,5 +1,5 @@
-// Theme metrics, read from the same themes.json the web game imports
-// (src/data/themes.json, written by tools/art/env.py and bundled as a resource).
+// Theme metrics, read from apple/Game/Data/themes.json (written by tools/art/env.py and
+// bundled as a resource).
 
 import Foundation
 

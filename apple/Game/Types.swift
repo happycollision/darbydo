@@ -1,4 +1,4 @@
-// Shared types. Mirrors src/types.ts of the web game.
+// Shared types.
 
 import CoreGraphics
 

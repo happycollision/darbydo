@@ -1,6 +1,5 @@
-// Launch arguments for testing, the native form of the web game's `?play=` URL
-// parameters. Pass them after the bundle ID to `xcrun simctl launch`, for example
-// `-play marvin -level 2 -touch 1`.
+// Launch arguments for testing, such as `-play` to skip the title screen. Pass them
+// after the bundle ID to `xcrun simctl launch`, for example `-play marvin -level 2 -touch 1`.
 
 import Foundation
 

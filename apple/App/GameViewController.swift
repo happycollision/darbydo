@@ -1,8 +1,8 @@
 // Hosts the game's SKView, keeps it pixel-perfect, and switches scenes.
 //
-// The view is sized like the web game's canvas (src/main.ts): the largest whole
-// zoom, in device pixels, that keeps the view at least VIEW.minH lines tall and
-// VIEW.minW wide, with the view then filling the screen within the VIEW limits.
+// The view is sized to the largest whole zoom, in device pixels, that keeps the view at
+// least VIEW.minH lines tall and VIEW.minW wide, with the view then filling the screen
+// within the VIEW limits.
 
 import GameController
 import SpriteKit

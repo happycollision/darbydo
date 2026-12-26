@@ -1,5 +1,4 @@
 // Hearts, big hearts, the slingshot and the blaster, and where they spawn.
-// Port of src/entities/Pickup.ts.
 
 import SpriteKit
 
@@ -36,7 +35,7 @@ final class Pickup {
   private(set) var taken = false
   private let phase = Double.random(in: 0..<1) * .pi * 2
   private let baseY: CGFloat
-  /// The sprite's position, as Phaser's `sprite.x`/`sprite.y`.
+  /// The sprite's position.
   let x: CGFloat
   private(set) var y: CGFloat
 

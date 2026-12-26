@@ -1,5 +1,5 @@
-// Sprites and frame animations. `Anims` mirrors the global animations the web
-// game registers in BootScene.createAnimations, under the same keys.
+// Sprites and frame animations. `Anims` builds the named animations from the art sheets
+// and caches them by key.
 
 import SpriteKit
 

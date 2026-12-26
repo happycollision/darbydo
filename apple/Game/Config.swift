@@ -1,6 +1,5 @@
-// Shared constants. This file mirrors src/config.ts of the web game, name for name;
-// change a number in both places. All distances are in game pixels and all
-// durations are in milliseconds, as in the web game.
+// Shared constants. All distances are in game pixels and all durations are in
+// milliseconds.
 
 import CoreGraphics
 

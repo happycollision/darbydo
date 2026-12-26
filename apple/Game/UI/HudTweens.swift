@@ -1,11 +1,10 @@
-// The HUD's tweens: the native form of the Phaser `tweens.add` / `tweens.killTweensOf`
-// calls in src/scenes/HudScene.ts. They are stepped by `Hud.update(dt:)` rather than
-// run as SKActions, so they keep running while GameScene pauses the world, as the web
-// HUD scene keeps running while the game scene is paused.
+// The HUD's tweens, like Phaser's `tweens.add` and `tweens.killTweensOf`. They are
+// stepped by `Hud.update(dt:)` rather than run as SKActions, so they keep running while
+// GameScene pauses the world.
 
 import Foundation
 
-/// Phaser's easing curves, by the names the web HUD uses.
+/// Easing curves for the tweens, named as in Phaser.
 enum HudEase {
   static func linear(_ v: Double) -> Double {
     v

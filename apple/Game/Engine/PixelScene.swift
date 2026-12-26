@@ -27,7 +27,7 @@ class PixelScene: SKScene {
   weak var router: SceneRouter?
   private var lastTime: TimeInterval = 0
 
-  /// Width of the view in game pixels. Layouts read this, as the web game reads `scale.width`.
+  /// Width of the view in game pixels. Layouts read this.
   var viewW: CGFloat { metrics.width }
   var viewH: CGFloat { metrics.height }
 

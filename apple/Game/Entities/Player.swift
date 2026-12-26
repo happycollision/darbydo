@@ -1,6 +1,6 @@
 // The hero: run, variable jump with coyote time and buffering, throw/fire pose per weapon,
-// hurt and invulnerability. Port of src/entities/Player.ts. The web game's Arcade body is an
-// `ArcadeBody` moved by `Level.move` in fixed steps (see `physicsStep`).
+// hurt and invulnerability. Its Arcade body is an `ArcadeBody` moved by `Level.move` in
+// fixed steps (see `physicsStep`).
 
 import SpriteKit
 
@@ -30,7 +30,7 @@ final class Player: Sprite {
   private var anim: String
   private var weapon: Weapon = .acorn
 
-  /// Sprite centre in world pixels, as Phaser's `x`/`y`. Follows the body after each physics step.
+  /// Sprite centre in world pixels. Follows the body after each physics step.
   var x: CGFloat { body.centerX }
   var y: CGFloat { body.bottom - CELL.hero.height / 2 }
 
@@ -69,7 +69,7 @@ final class Player: Sprite {
     anim = weapon == .acorn ? hero : "\(hero)-\(weapon.rawValue)"
   }
 
-  /// One fixed physics step: the web game's `physics.add.collider(player, level.solids)`.
+  /// One fixed physics step against the level's solids, including its one-way platforms.
   func physicsStep(_ dt: CGFloat, level: Level) {
     level.move(&body, dt: dt, platforms: true)
     sync()
@@ -195,7 +195,7 @@ final class Player: Sprite {
     invulnerableUntil = Double.infinity
   }
 
-  /// Stops running, as the web game's `player.body.setVelocityX(0)` when entering the gate.
+  /// Stops running when the hero enters the gate.
   func stopX() {
     body.vx = 0
   }

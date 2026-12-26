@@ -1,4 +1,4 @@
-// The three heroes. Mirrors src/data/characters.ts of the web game; change both.
+// The three heroes.
 
 import CoreGraphics
 

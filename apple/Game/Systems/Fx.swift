@@ -1,4 +1,4 @@
-// Pooled one-shot effect sprites (sparks, poofs, explosions, sparkles). Port of src/systems/Fx.ts.
+// Pooled one-shot effect sprites (sparks, poofs, explosions, sparkles).
 
 import SpriteKit
 

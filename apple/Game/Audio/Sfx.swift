@@ -1,9 +1,9 @@
 // Sound effects, played from the files that tools/audio/render-sfx.sh renders from the
-// web game's recipes (src/audio/Sfx.ts) into Audio/sfx/<name>.wav. The names match
-// SfxName in the web game.
+// recipes in tools/audio/sfx-recipes.ts into Audio/sfx/<name>.wav. The names match
+// SfxName.
 //
-// The files already include the web game's 0.35 effects gain, and the music files its
-// 0.5 music gain, so both play at full volume and keep the web game's balance.
+// The files already include the 0.35 effects gain, and the music files the 0.5 music
+// gain, so both play at full volume and keep their balance.
 //
 // One AVAudioEngine with a few player nodes, every sound decoded into memory at the
 // first `play` (or at `preload`), so a sound starts within one render cycle and
@@ -35,7 +35,7 @@ private final class SfxPlayer {
 
   /// Sounds that can play at once; a further sound cuts off the one that ends first.
   private static let voiceCount = 8
-  /// The same sound started again within this many seconds is skipped (as on the web).
+  /// The same sound started again within this many seconds is skipped.
   private static let replayGuard: CFTimeInterval = 0.040
 
   private let engine = AVAudioEngine()

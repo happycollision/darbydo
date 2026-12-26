@@ -1,4 +1,4 @@
-// Platform layouts per theme in tile coordinates. Mirrors src/data/levels.ts; change both.
+// Platform layouts per theme in tile coordinates.
 //
 // Ground surface is row 12. A jump clears 3 rows, so every platform is at most
 // 3 rows above the ground or above a platform it overlaps or nearly touches.

@@ -1,5 +1,5 @@
-// Textures. Everything is loaded from the web game's art in the bundle's assets/
-// folder (public/assets in the repository) and drawn with nearest-neighbour
+// Textures. Everything is loaded from the art in the bundle's assets/
+// folder (apple/assets in the repository) and drawn with nearest-neighbour
 // filtering. Textures are cut once and cached; nothing is created at runtime.
 
 import SpriteKit

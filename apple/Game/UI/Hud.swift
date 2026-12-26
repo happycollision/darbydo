@@ -1,8 +1,6 @@
-// The heads-up display. Port of src/scenes/HudScene.ts; keep the two side by side.
-//
-// Native differences: the HUD is a node of GameScene, laid out inside the safe area;
-// the touch pad and corner buttons show only while `Controls.showsTouchButtons`; and
-// a pause menu replaces the web game's "PAUSED" banner.
+// The heads-up display, a node of GameScene, laid out inside the safe area. The touch pad
+// and corner buttons show only while `Controls.showsTouchButtons`. Pausing opens a menu
+// with its own PAUSED title and the items resume, restart, relocate and exit.
 
 import SpriteKit
 
@@ -22,10 +20,10 @@ private enum HUD {
   static let SPARKLES = 12
   static let STAR_FRAMES = ["star_0", "star_1", "star_2", "star_3"]
   static let ACTIONS: [Action] = [.left, .right, .shoot, .jump]
-  /// How long a tapped corner button shows its pressed frame (the web game's key press time).
+  /// How long a tapped corner button shows its pressed frame.
   static let BUTTON_DOWN_MS: Double = 120
 
-  // Pause menu (native only). Panel colours match the title screen's cards.
+  // Pause menu. Panel colours match the title screen's cards.
   static let MENU_PAD: CGFloat = 6
   static let MENU_TITLE_GAP: CGFloat = 10
   static let MENU_ROW_GAP: CGFloat = 6
@@ -227,14 +225,14 @@ final class Hud: SKNode {
     return image
   }
 
-  /// Phaser's default centre origin, moved to a whole pixel for odd-sized art.
+  /// Centre origin, moved to a whole pixel for odd-sized art.
   private func centerOrigin(_ sprite: SKSpriteNode) {
     let size = sprite.size
     sprite.setOrigin(floor(size.width / 2) / size.width, floor(size.height / 2) / size.height)
   }
 
   private func createSlots() {
-    // HudState.letters never changes, so unlike the web HUD the slots are made once.
+    // HudState.letters never changes, so the slots are made once.
     let letters = state.boss != nil ? [] : state.letters
     last.nextIndex = -1
     slots = letters.map { _ in addImage("slot", HUD_LAYER.info) }
@@ -296,8 +294,7 @@ final class Hud: SKNode {
     bossCaps = [0, 1].map { i in
       let cap = addImage("hp_cap", HUD_LAYER.info)
       if i == 1 {
-        // Phaser's setFlipY flips inside the frame; flipping about the bottom edge
-        // keeps the node's position at the cap's top-left.
+        // Flipping about the bottom edge keeps the node's position at the cap's top-left.
         cap.setOrigin(0, 1)
         cap.yScale = -1
       }
@@ -819,7 +816,7 @@ final class Hud: SKNode {
     }
   }
 
-  // MARK: Pause menu (native only)
+  // MARK: Pause menu
 
   /// Returns true when an item was chosen; the HUD may be gone after that.
   private func syncMenu() -> Bool {
@@ -874,7 +871,7 @@ final class Hud: SKNode {
     case .restart:
       onCommand(.reset)
     case .relocate:
-      // Resume first: GameScene ignores relocate while paused, as the web game does.
+      // Resume first: GameScene ignores relocate while paused.
       onCommand(.pause)
       onCommand(.relocate)
     case .exit:

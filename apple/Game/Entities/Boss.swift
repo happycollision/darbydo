@@ -1,5 +1,5 @@
 // The gorilla: waits off-screen, chases, jumps now and then, winds up and swats when close.
-// Port of src/entities/Boss.ts. Its Arcade body is an `ArcadeBody` moved by `Level.move`.
+// Its Arcade body is an `ArcadeBody` moved by `Level.move`.
 
 import SpriteKit
 
@@ -18,8 +18,8 @@ private let SWAT_BOX = (reach: CGFloat(50), h: CGFloat(64))
 private let BOOMS = 9
 private let BOOM_EVERY_MS: Double = 160
 private let FADE_MS: Double = 500
-/// The web game flashes the boss solid white with `setTintFill`, which SpriteKit cannot do;
-/// it is tinted this colour instead.
+/// The boss's tint for a moment after a bullet hit. SpriteKit cannot fill the sprite solid
+/// white, so the flash is this light red instead.
 private let HURT_TINT = SKColor(hex: 0xff7070)
 
 enum BossState {
@@ -41,7 +41,7 @@ final class Boss: Sprite {
   private var defeatedAt: Double = 0
   private var boomsDone = 0
 
-  /// Sprite centre in world pixels, as Phaser's `x`/`y`.
+  /// Sprite centre in world pixels.
   var x: CGFloat { body.centerX }
   var y: CGFloat { body.bottom - CELL.gorilla.height / 2 }
 
@@ -68,7 +68,7 @@ final class Boss: Sprite {
     px >= body.left && px <= body.right && py >= body.top && py <= body.bottom
   }
 
-  /// One fixed physics step: the web game's `physics.add.collider(boss, level.ground)`.
+  /// One fixed physics step against the level's ground.
   func physicsStep(_ dt: CGFloat, level: Level) {
     level.move(&body, dt: dt, platforms: false)
     sync()
@@ -169,8 +169,8 @@ final class Boss: Sprite {
     boomsDone = 0
   }
 
-  /// The web game's timer event (BOOMS explosions, one every BOOM_EVERY_MS) and alpha tween,
-  /// driven by the game clock.
+  /// The defeat sequence, driven by the game clock: BOOMS explosions, one every
+  /// BOOM_EVERY_MS, then the sprite fades out over FADE_MS.
   private func updateDefeat(_ now: Double) {
     let elapsed = now - defeatedAt
     while boomsDone < BOOMS && elapsed >= Double(boomsDone + 1) * BOOM_EVERY_MS {

@@ -1,13 +1,13 @@
 // Coordinates.
 //
-// All game code uses the web game's coordinates: x to the right, y DOWN, in whole
+// All game code uses coordinates with x to the right and y DOWN, in whole
 // game pixels. World points are measured from the top-left of the world, screen
 // points from the top-left of the view.
 //
 // SpriteKit's y points up, so nodes are never positioned through `position`
 // directly. Scenes put their origin at the top-left (`anchorPoint = (0, 1)`) and
 // every node is placed with `place(x, y)`, which negates y and snaps to whole
-// pixels. Use `setOrigin` where the web game uses Phaser's `setOrigin`.
+// pixels. Use `setOrigin` to set a sprite's origin, as Phaser's `setOrigin` does.
 
 import SpriteKit
 
@@ -64,8 +64,7 @@ extension SKColor {
   }
 }
 
-/// A flat rectangle of one colour: the native form of the web game's tinted `px` frame.
-/// Its origin is the top-left corner.
+/// A flat rectangle of one colour. Its origin is the top-left corner.
 func makeFill(_ color: SKColor, width: CGFloat, height: CGFloat) -> SKSpriteNode {
   let node = SKSpriteNode(color: color, size: CGSize(width: width, height: height))
   node.setOrigin(0, 0)

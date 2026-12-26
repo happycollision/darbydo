@@ -1,7 +1,6 @@
 // The flat world: ground strip, one-way platforms, decor props and the exit gate.
-// Port of src/systems/Level.ts. Also holds the hand-written stand-in for the Arcade
-// physics the web game uses (`ArcadeBody` and `Level.move`), since the level owns
-// the solids every body collides with.
+// Also holds the hand-written stand-in for the Arcade physics (`ArcadeBody` and
+// `Level.move`), since the level owns the solids every body collides with.
 
 import SpriteKit
 
@@ -67,7 +66,7 @@ final class Level {
     hasGate: Bool
   ) {
     let def = THEMES[theme]!
-    // The ground strip: the web game's TileSprite, as whole copies of the image.
+    // The ground strip: whole copies of the image, one after another.
     let groundTex = Assets.ground(theme)
     let groundW = def.ground.w
     var gx: CGFloat = 0
@@ -151,7 +150,7 @@ final class Level {
   // MARK: Physics
 
   /// One fixed physics step for a body that collides with the world bounds, the ground and,
-  /// with `platforms`, the one-way platforms (the web game's `physics.add.collider`).
+  /// with `platforms`, the one-way platforms.
   /// Semi-implicit Euler as in Arcade's Body.update: velocity first, then position.
   func move(_ body: inout ArcadeBody, dt: CGFloat, platforms: Bool) {
     body.blockedDown = false
@@ -160,7 +159,7 @@ final class Level {
     body.x += body.vx * dt
     body.y += body.vy * dt
 
-    // World bounds: left and right (the web game turns off the top; the bottom is below the ground).
+    // World bounds: left and right. The top is open, and the ground handles the bottom.
     if body.x < 0 {
       body.x = 0
       body.vx = 0
@@ -191,8 +190,8 @@ final class Level {
   }
 }
 
-/// Port of Phaser.Math.RandomDataGenerator, so a theme's seeded decor lands exactly where
-/// it does in the web game. Reproduces the JavaScript arithmetic with Doubles.
+/// Reproduces Phaser.Math.RandomDataGenerator, so a theme's seeded decor lands in the same
+/// places as in Phaser. It uses Doubles to match the JavaScript arithmetic.
 final class RandomDataGenerator {
   private var c: Double = 1
   private var s0: Double = 0

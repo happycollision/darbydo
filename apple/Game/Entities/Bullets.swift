@@ -1,4 +1,4 @@
-// Fixed pools of bullets moved by hand (no physics bodies). Port of src/entities/Bullets.ts.
+// Fixed pools of bullets moved by hand (no physics bodies).
 
 import SpriteKit
 

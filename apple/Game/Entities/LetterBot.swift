@@ -1,5 +1,4 @@
 // Floating letter robots: placement, orbit, random warned shots, retaliation, relocation.
-// Port of src/entities/LetterBot.ts.
 
 import SpriteKit
 
@@ -42,7 +41,7 @@ final class LetterBot {
   var stateUntil: Double = 0
   var cooldownUntil: Double = 0
   private var shakeUntil: Double = 0
-  /// The sprite's whole-pixel position, as Phaser's `sprite.x`/`sprite.y`.
+  /// The sprite's whole-pixel position.
   private(set) var x: CGFloat = 0
   private(set) var y: CGFloat = 0
 

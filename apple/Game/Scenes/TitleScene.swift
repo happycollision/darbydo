@@ -1,8 +1,6 @@
-// The title screen. Port of src/scenes/TitleScene.ts; keep the two side by side.
-//
-// Native differences: everything but the background sits inside the safe area; a card
-// is chosen by a tap, or by left/right and jump or shoot on any controller, remote or
-// keyboard; and the web game's number keys and mouse hover are not ported.
+// The title screen: a scrolling background, the logo and one card per hero. Everything
+// but the background sits inside the safe area. A card is chosen by a tap, or by
+// left/right and jump or shoot on any controller, remote or keyboard.
 
 import SpriteKit
 
@@ -18,12 +16,12 @@ private enum TITLE {
   static let PANEL_SELECTED: UInt32 = 0x2a3f8a
   static let BORDER: UInt32 = 0x4a5a8a
   static let BORDER_SELECTED: UInt32 = 0xffd23a
-  /// The web game's `cameras.main.flash(250, 255, 255, 255)` and the delay before the level starts.
+  /// A 250 ms white flash, then the delay before the level starts.
   static let FLASH_MS: Double = 250
   static let START_DELAY_MS: Double = 300
 }
 
-/// zPosition of the title's layers, in the web game's creation order.
+/// zPosition of the title's layers, from the back to the front.
 private enum TITLE_DEPTH {
   static let ground: CGFloat = 10 // parallax layers below it at 0, 1, 2...
   static let logo: CGFloat = 20
@@ -33,8 +31,8 @@ private enum TITLE_DEPTH {
   static let flash: CGFloat = 100
 }
 
-/// A horizontally repeating strip of one texture, the native form of a Phaser
-/// `TileSprite` with its origin at the bottom-left.
+/// A horizontally repeating strip of one texture, like Phaser's `TileSprite`, with its
+/// origin at the bottom-left.
 private final class TitleTileRow: SKNode {
   private let texture: SKTexture
   private let tileW: CGFloat
@@ -124,7 +122,7 @@ private final class TitleSpacedText: SKNode {
       let i = pair.offset
       let glyph = BitmapText(font, String(pair.element))
       glyph.tint = tint
-      // Later letters overlap earlier ones with negative spacing, as Phaser draws them.
+      // Later letters draw on top of earlier ones, so negative spacing makes them overlap.
       glyph.zPosition = CGFloat(i) * 0.01
       glyph.place(CGFloat(i) * (font.cell + spacing), 0)
       addChild(glyph)
@@ -321,8 +319,8 @@ final class TitleScene: PixelScene {
       cardTop = min(cardTop, layoutCard(card, cardsLeft + CGFloat(i) * (cardW + TITLE.CARD_GAP), cardBottom, cardW))
     }
 
-    // The web game shrinks the logo by a whole factor when it does not fit; within the
-    // VIEW limits it always fits at full size, and art is never scaled down here.
+    // The logo is never shrunk: within the VIEW limits it always fits at full size,
+    // so art is never scaled down here.
     let logoH = logo.size.height
     logoY = max(top + 2, top + floor((cardTop - top - logoH) / 2))
     logoX = left + floor(areaW / 2)

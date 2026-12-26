@@ -1,6 +1,6 @@
-// Screen-fixed background layers plus a few distant birds. Port of src/systems/Parallax.ts.
+// Screen-fixed background layers plus a few distant birds.
 // Each layer is a row of copies of its image that wraps by the camera scroll times the
-// layer's factor, the native form of the web game's TileSprite with tilePositionX.
+// layer's factor, as Phaser's `TileSprite` with `tilePositionX` does.
 
 import SpriteKit
 
