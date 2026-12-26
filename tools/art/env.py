@@ -8,9 +8,9 @@ Usage (from anywhere):
     uv run tools/art/env.py
 
 Only READS from art/vendor/ (PNG files). Writes:
-    public/assets/env/<theme>/{ground,platform,bg0..bgN,decor}.png + decor.json
-    public/assets/sprites/poof.png, public/assets/sprites/boom.png
-    src/data/themes.json
+    apple/assets/env/<theme>/{ground,platform,bg0..bgN,decor}.png + decor.json
+    apple/assets/sprites/poof.png, apple/assets/sprites/boom.png
+    apple/Game/Data/themes.json
 
 Rules followed: art is never resampled (crop, paste, mirror only); layers are
 240 px tall and extended with their own top/bottom rows; every strip that is
@@ -27,9 +27,9 @@ from PIL import Image, ImageOps
 
 REPO = Path(__file__).resolve().parents[2]
 VENDOR = REPO / "art" / "vendor"
-ENV_OUT = REPO / "public" / "assets" / "env"
-SPRITES_OUT = REPO / "public" / "assets" / "sprites"
-THEMES_JSON = REPO / "src" / "data" / "themes.json"
+ENV_OUT = REPO / "apple" / "assets" / "env"
+SPRITES_OUT = REPO / "apple" / "assets" / "sprites"
+THEMES_JSON = REPO / "apple" / "Game" / "Data" / "themes.json"
 
 LAYER_H = 240
 FILL_H = 48  # ground below the walkable surface

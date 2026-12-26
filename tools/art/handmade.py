@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["numpy>=1.26", "pillow>=10"]
 # ///
-"""Hand-authored small sprites -> public/assets/sprites/ui.png + ui.json (Phaser JSON Hash).
+"""Hand-authored small sprites -> apple/assets/sprites/ui.png + ui.json (Phaser JSON Hash).
 
 Usage (from the repository root):
     uv run tools/art/handmade.py
@@ -22,8 +22,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_PNG = ROOT / "public" / "assets" / "sprites" / "ui.png"
-OUT_JSON = ROOT / "public" / "assets" / "sprites" / "ui.json"
+OUT_PNG = ROOT / "apple" / "assets" / "sprites" / "ui.png"
+OUT_JSON = ROOT / "apple" / "assets" / "sprites" / "ui.json"
 PREVIEW = ROOT / ".amp" / "in" / "orb-backup" / "preview" / "ui.png"
 
 # SNES-like palette (built around Sweetie-16; outline is #1a1c2c)

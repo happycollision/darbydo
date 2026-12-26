@@ -49,7 +49,7 @@
       }
     ],
     "maxColors": 16,
-    "out": "public/assets/sprites/darby.png"
+    "out": "apple/assets/sprites/darby.png"
   },
   {
     "name": "trilby",
@@ -71,7 +71,7 @@
       }
     ],
     "maxColors": 16,
-    "out": "public/assets/sprites/trilby.png"
+    "out": "apple/assets/sprites/trilby.png"
   },
   {
     "name": "marvin",
@@ -99,7 +99,7 @@
       }
     ],
     "maxColors": 16,
-    "out": "public/assets/sprites/marvin.png"
+    "out": "apple/assets/sprites/marvin.png"
   },
   {
     "name": "letterbot",
@@ -125,7 +125,7 @@
     ],
     "sharedGrid": true,
     "maxColors": 20,
-    "out": "public/assets/sprites/letterbot.png"
+    "out": "apple/assets/sprites/letterbot.png"
   },
   {
     "name": "gorilla",
@@ -139,7 +139,7 @@
     "airborne": [3],
     "anchor": "feet",
     "maxColors": 24,
-    "out": "public/assets/sprites/gorilla.png"
+    "out": "apple/assets/sprites/gorilla.png"
   },
   {
     "name": "pickups",
@@ -151,7 +151,7 @@
     "align": "center",
     "anchor": "bbox",
     "maxColors": 16,
-    "out": "public/assets/sprites/pickups.png"
+    "out": "apple/assets/sprites/pickups.png"
   },
   {
     "name": "door",
@@ -165,9 +165,9 @@
     "sharedGrid": true,
     "unifyBelow": 20,
     "maxColors": 24,
-    "out": "public/assets/sprites/door.png"
+    "out": "apple/assets/sprites/door.png"
   },
-  { "name": "logo", "src": "art/raw/logo.png", "kind": "single", "maxColors": 16, "out": "public/assets/sprites/logo.png" },
+  { "name": "logo", "src": "art/raw/logo.png", "kind": "single", "maxColors": 16, "out": "apple/assets/sprites/logo.png" },
   {
     "name": "icon",
     "src": "art/raw/icon.png",
@@ -183,7 +183,7 @@
     "maxColors": 24,
     "upscale": [1024, 1024],
     "opaque": true,
-    "out": "ios/DarbyDo/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
+    "out": "apple/iOS/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
   },
   {
     "name": "darby-blaster",
@@ -201,7 +201,7 @@
     "extraColors": 6,
     "foldToBase": ["#f6cdac"],
     "maxColors": 22,
-    "out": "public/assets/sprites/darby-blaster.png"
+    "out": "apple/assets/sprites/darby-blaster.png"
   },
   {
     "name": "darby-slingshot",
@@ -219,7 +219,7 @@
     "extraColors": 6,
     "foldToBase": ["#f6cdac"],
     "maxColors": 22,
-    "out": "public/assets/sprites/darby-slingshot.png"
+    "out": "apple/assets/sprites/darby-slingshot.png"
   },
   {
     "name": "marvin-blaster",
@@ -244,7 +244,7 @@
     "paletteFrom": "marvin",
     "extraColors": 6,
     "maxColors": 22,
-    "out": "public/assets/sprites/marvin-blaster.png"
+    "out": "apple/assets/sprites/marvin-blaster.png"
   },
   {
     "name": "marvin-slingshot",
@@ -269,7 +269,7 @@
     "paletteFrom": "marvin",
     "extraColors": 6,
     "maxColors": 22,
-    "out": "public/assets/sprites/marvin-slingshot.png"
+    "out": "apple/assets/sprites/marvin-slingshot.png"
   },
   {
     "name": "trilby-blaster",
@@ -294,7 +294,7 @@
     "paletteFrom": "trilby",
     "extraColors": 6,
     "maxColors": 22,
-    "out": "public/assets/sprites/trilby-blaster.png"
+    "out": "apple/assets/sprites/trilby-blaster.png"
   },
   {
     "name": "trilby-slingshot",
@@ -320,7 +320,7 @@
     "extraColors": 6,
     "foldToBase": ["#fba485"],
     "maxColors": 22,
-    "out": "public/assets/sprites/trilby-slingshot.png"
+    "out": "apple/assets/sprites/trilby-slingshot.png"
   },
   {
     "name": "weapons",
@@ -332,6 +332,6 @@
     "anchor": "bbox",
     "scale": 22.0,
     "maxColors": 16,
-    "out": "public/assets/sprites/weapons.png"
+    "out": "apple/assets/sprites/weapons.png"
   }
 ]

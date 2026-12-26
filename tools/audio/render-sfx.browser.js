@@ -1,14 +1,15 @@
-// Runs in Chrome on the Vite dev server page (see render-sfx.sh). Renders every
-// recipe in src/audio/Sfx.ts with an OfflineAudioContext and returns JSON:
+// Bundled by render-sfx.sh and run in Chrome. Defines renderAllSfx(), which renders
+// every recipe in sfx-recipes.ts with an OfflineAudioContext and returns JSON:
 // { "<name>": "<base64 of mono 16-bit little-endian PCM at 44.1 kHz>", ... }.
-(async () => {
-  const RATE = 44100
-  // Longer than the longest recipe (bossDown, about 1.01 s).
-  const RENDER_SECONDS = 2
-  // Trailing samples quieter than half a 16-bit step round to 0 and are cut off.
-  const SILENT = 0.5 / 32768
+import { renderSfx, SFX_NAMES } from './sfx-recipes.ts'
 
-  const { renderSfx, SFX_NAMES } = await import('/src/audio/Sfx.ts')
+const RATE = 44100
+// Longer than the longest recipe (bossDown, about 1.01 s).
+const RENDER_SECONDS = 2
+// Trailing samples quieter than half a 16-bit step round to 0 and are cut off.
+const SILENT = 0.5 / 32768
+
+globalThis.renderAllSfx = async () => {
   const out = {}
   for (const name of SFX_NAMES) {
     const ctx = new OfflineAudioContext(1, RATE * RENDER_SECONDS, RATE)
@@ -29,4 +30,4 @@
     out[name] = btoa(binary)
   }
   return JSON.stringify(out)
-})()
+}

@@ -2,8 +2,6 @@
 
 Two native apps built from one Swift and SpriteKit codebase: `DarbyDo-iOS` (iPhone and iPad) and `DarbyDo-tvOS` (Apple TV). They are for private TestFlight builds for family, not for App Store release. Both use the bundle ID `com.happycollision.darbydo`, so they are one app in App Store Connect with two platforms.
 
-The game is a port of the web game in `src/`. It uses the same art (`public/assets/`), the same theme data (`src/data/themes.json`) and the same rules and numbers. The older `ios/` folder is a different app: a web view around the web game. It has the same bundle ID, so upload only one of the two iOS apps to TestFlight.
-
 Requirements: Xcode with the iOS and tvOS simulators, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). There are no other dependencies.
 
 ## Build and run
@@ -39,15 +37,16 @@ The touch buttons never show on Apple TV. On iPhone and iPad they show while no 
 
 ## Layout
 
-- `project.yml`: the XcodeGen project. Both targets bundle `../public/assets` as `assets/`, `../src/data/themes.json`, and `Audio/`.
-- `App/`: app delegate, `GameViewController` (the pixel-perfect view sizing from `src/main.ts`, safe-area insets, scene switching) and `GameView` (finger tracking for the touch pad).
-- `Game/Engine/`: the small layer that lets game code read like the web code: `PixelScene` (origin top-left, y down), `Sprite`, `BitmapText`, `Assets`, `Geometry`.
-- `Game/Config.swift`, `Types.swift`, `Data/`: ports of `src/config.ts`, `src/types.ts` and `src/data/`.
-- `Game/Scenes/`, `Entities/`, `Systems/`, `UI/`: ports of the web files with the same names. `UI/Hud.swift` is `HudScene.ts` plus the pause menu.
+- `project.yml`: the XcodeGen project. Both targets bundle `assets/` (all art, written by the tools in `../tools/art`), `Game/Data/themes.json`, and `Audio/`.
+- `App/`: app delegate, `GameViewController` (the pixel-perfect view sizing, safe-area insets, scene switching) and `GameView` (finger tracking for the touch pad).
+- `Game/Engine/`: the small layer the game code is written against: `PixelScene` (origin top-left, y down), `Sprite`, `BitmapText`, `Assets`, `Geometry`.
+- `Game/Config.swift`, `Types.swift`, `Data/`: shared constants, types, the three heroes, the platform layouts and the theme data.
+- `Game/Scenes/`, `Entities/`, `Systems/`, `UI/`: the title and level scenes, the hero, robots, boss, shots and pickups, the level, background and effects, and the HUD with its pause menu.
 - `Game/Input/`: `Controls` merges every source into one per-frame state. Sources: `GamepadSource` (controllers and the Siri Remote), `KeyboardSource`, the touch pad, and `ScriptSource` for tests.
 - `Game/Audio/`: `Sfx` and `Music` play the files in `Audio/`. They use the ambient audio session, as games usually do: on iPhone and iPad, Silent Mode silences the game, and it plays along with the user's own music instead of stopping it.
-- `Audio/`: music (`music/track1-3.m4a`) and sound effects (`sfx/*.wav`), rendered from the web game by `tools/audio/render-music.sh` and `tools/audio/render-sfx.sh`. Rerun them after changing a tune or a recipe in `src/audio/Sfx.ts`.
-- `tvOS/Assets.xcassets`: the Apple TV layered icon and Top Shelf images, written by `uv run tools/art/tvos.py`. The iPhone and iPad icon comes from `../ios/DarbyDo/Assets.xcassets`, written by `tools/art/build.py`.
+- `Audio/`: music (`music/track1-3.m4a`) and sound effects (`sfx/*.wav`), rendered by `tools/audio/render-music.sh` from the tunes in `art/music/` and by `tools/audio/render-sfx.sh` from the recipes in `tools/audio/sfx-recipes.ts`. Rerun the script after changing a tune or a recipe.
+- `tvOS/Assets.xcassets`: the Apple TV layered icon and Top Shelf images, written by `uv run tools/art/tvos.py`.
+- `iOS/Assets.xcassets`: the iPhone and iPad icon, written by `tools/art/build.py`.
 
 ## Launch arguments for testing
 

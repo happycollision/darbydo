@@ -8,8 +8,8 @@ Usage (from the repository root):
     uv run tools/art/tvos.py
 
 Only READS existing game art (true 1:1 pixel art):
-    public/assets/sprites/logo.png, trilby.png, darby.png, marvin.png
-    public/assets/env/hills/bg0..bg2.png, ground.png, src/data/themes.json
+    apple/assets/sprites/logo.png, trilby.png, darby.png, marvin.png
+    apple/assets/env/hills/bg0..bg2.png, ground.png, apple/Game/Data/themes.json
 Writes (replacing it completely):
     apple/tvOS/Assets.xcassets/App Icon & Top Shelf Image.brandassets/
 and flattened previews to .amp/in/orb-backup/preview/tvos-*.png.
@@ -38,16 +38,16 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-SPRITES = ROOT / "public" / "assets" / "sprites"
-HILLS = ROOT / "public" / "assets" / "env" / "hills"
-THEMES_JSON = ROOT / "src" / "data" / "themes.json"
+SPRITES = ROOT / "apple" / "assets" / "sprites"
+HILLS = ROOT / "apple" / "assets" / "env" / "hills"
+THEMES_JSON = ROOT / "apple" / "Game" / "Data" / "themes.json"
 CATALOG = ROOT / "apple" / "tvOS" / "Assets.xcassets"
 BRAND = CATALOG / "App Icon & Top Shelf Image.brandassets"
 PREVIEW_DIR = ROOT / ".amp" / "in" / "orb-backup" / "preview"
 
 INFO = {"author": "xcode", "version": 1}
 
-# Game constants mirrored from src/config.ts (WORLD_H, CELL.hero, HERO_FRAME).
+# Game constants mirrored from apple/Game/Config.swift (WORLD_H, CELL.hero, HERO_FRAME).
 WORLD_H = 240
 CELL = 64
 FRAME_WIN = 9

@@ -1,6 +1,7 @@
-// Retro 16-bit style sound effects, synthesized at runtime with the Web Audio API.
-// No audio files. Each effect is a small recipe of square/triangle/saw/sine tones
-// and filtered noise bursts, scheduled on the AudioContext clock.
+// The recipes of the game's retro 16-bit style sound effects. Each effect is a small
+// recipe of square/triangle/saw/sine tones and filtered noise bursts, scheduled on a
+// Web Audio context. tools/audio/render-sfx.sh runs them in Chrome and writes
+// apple/Audio/sfx/<name>.wav; the names match SfxName in apple/Game/Audio/Sfx.swift.
 
 export type SfxName =
   | 'shoot' | 'slingshot' | 'laser' | 'jump' | 'land' | 'letter' | 'wrong' | 'hurt' | 'heart' | 'powerup'
@@ -12,20 +13,16 @@ type Wave = 'square' | 'triangle' | 'sawtooth' | 'sine'
 // Exponential ramps cannot reach 0, so silence is 0.0001.
 const SILENT = 0.0001
 const ATTACK = 0.005
-// Same sound started again within this many ms is skipped (limits overlap).
-const REPLAY_GUARD_MS = 40
 const MASTER_GAIN = 0.35
 
-interface AudioState {
-  ctx: AudioContext
+interface RenderTarget {
+  ctx: BaseAudioContext
   master: GainNode
   noiseBuffer: AudioBuffer
 }
 
-let audio: AudioState | null = null
-// Set only while renderSfx schedules a recipe on another context.
-let renderTarget: Omit<AudioState, 'ctx'> & { ctx: BaseAudioContext } | null = null
-const lastStartMs: Partial<Record<SfxName, number>> = {}
+// Set only while renderSfx schedules a recipe.
+let renderTarget: RenderTarget | null = null
 
 function makeNoiseBuffer(ctx: BaseAudioContext): AudioBuffer {
   const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
@@ -45,7 +42,7 @@ function tone(
   duration: number,
   gain: number,
 ): void {
-  const out = renderTarget ?? audio
+  const out = renderTarget
   if (!out) return
   const { ctx, master } = out
   const t0 = ctx.currentTime + startOffset
@@ -74,7 +71,7 @@ function noise(
   filterFreqStart: number,
   filterFreqEnd: number,
 ): void {
-  const out = renderTarget ?? audio
+  const out = renderTarget
   if (!out) return
   const { ctx, master, noiseBuffer } = out
   const t0 = ctx.currentTime + startOffset
@@ -195,18 +192,9 @@ const RECIPES: Record<SfxName, () => void> = {
   },
 }
 
-/** The page's one AudioContext, shared with the music. Null until the first `sfx.unlock()`. */
-export function audioContext(): AudioContext | null {
-  return audio?.ctx ?? null
-}
-
 export const SFX_NAMES = Object.keys(RECIPES) as SfxName[]
 
-/**
- * Schedules one recipe at time 0 on the given context, through the same master gain
- * the game uses. Only tools/audio/render-sfx uses this, with an OfflineAudioContext,
- * to render the sound files of the native apps.
- */
+/** Schedules one recipe at time 0 on the given context, through the master gain. */
 export function renderSfx(ctx: BaseAudioContext, name: SfxName): void {
   const master = ctx.createGain()
   master.gain.value = MASTER_GAIN
@@ -217,44 +205,4 @@ export function renderSfx(ctx: BaseAudioContext, name: SfxName): void {
   } finally {
     renderTarget = null
   }
-}
-
-export const sfx: { muted: boolean; unlock(): void; play(name: SfxName): void } = {
-  muted: false,
-
-  unlock(): void {
-    try {
-      if (!audio) {
-        const w = window as unknown as {
-          AudioContext?: typeof AudioContext
-          webkitAudioContext?: typeof AudioContext
-        }
-        const Ctor = w.AudioContext ?? w.webkitAudioContext
-        if (!Ctor) return
-        const ctx = new Ctor()
-        const master = ctx.createGain()
-        master.gain.value = MASTER_GAIN
-        master.connect(ctx.destination)
-        audio = { ctx, master, noiseBuffer: makeNoiseBuffer(ctx) }
-      }
-      if (audio.ctx.state === 'suspended') {
-        void audio.ctx.resume().catch(() => {})
-      }
-    } catch {
-      // Audio is optional; the game must keep running without it.
-    }
-  },
-
-  play(name: SfxName): void {
-    try {
-      if (!audio || audio.ctx.state !== 'running' || sfx.muted) return
-      const now = performance.now()
-      const last = lastStartMs[name]
-      if (last !== undefined && now - last < REPLAY_GUARD_MS) return
-      lastStartMs[name] = now
-      RECIPES[name]()
-    } catch {
-      // Never let a sound effect break gameplay.
-    }
-  },
 }

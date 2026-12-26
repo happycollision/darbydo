@@ -7,19 +7,18 @@ options:
     tvOS: "17.0"
   createIntermediateGroups: true
 
-# Both apps build the same game code (Game/, App/) and bundle the web game's
-# art straight from ../public/assets, so there is one copy of every image.
+# Both apps build the same game code (Game/, App/) and bundle the same art,
+# theme data and audio, so there is one copy of every file.
 targetTemplates:
   Game:
     type: application
     sources:
+      # Game/Data/themes.json, written by tools/art/env.py, is bundled from here as a resource.
       - path: Game
       - path: App
       # Blue folder reference: lands in the bundle as assets/ with its layout intact.
-      - path: ../public/assets
+      - path: assets
         type: folder
-        buildPhase: resources
-      - path: ../src/data/themes.json
         buildPhase: resources
       # Music and sound effects rendered by tools/audio; lands as Audio/.
       - path: Audio
@@ -43,8 +42,8 @@ targets:
     platform: iOS
     deploymentTarget: "17.0"
     sources:
-      # The app icon is written by tools/art/build.py into the web-view shell's catalog.
-      - path: ../ios/DarbyDo/Assets.xcassets
+      # The app icon is written by tools/art/build.py.
+      - path: iOS/Assets.xcassets
     info:
       path: Info-iOS.plist
       properties:

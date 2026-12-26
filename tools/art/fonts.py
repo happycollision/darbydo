@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["numpy>=1.26", "pillow>=10"]
 # ///
-"""Rasterise Press Start 2P into fixed-cell bitmap font sheets for Phaser RetroFont.
+"""Rasterise Press Start 2P into fixed-cell bitmap font sheets for the game's BitmapText.
 
 Usage (from the repository root):
     uv run tools/art/fonts.py
@@ -10,9 +10,9 @@ Usage (from the repository root):
 Reads art/fonts-src/PressStart2P-Regular.ttf (downloaded from google/fonts,
 ofl/pressstart2p; treated as data only) and writes, 16 glyphs per row, ASCII
 32..126 in order starting at space:
-    public/assets/fonts/font8.png    8x8 cells, white glyphs
-    public/assets/fonts/font8o.png   10x10 cells, white glyph + 1px #1a1c2c outline
-    public/assets/fonts/font16o.png  18x18 cells, 2x glyph shaded white -> #c8d0e0
+    apple/assets/fonts/font8.png    8x8 cells, white glyphs
+    apple/assets/fonts/font8o.png   10x10 cells, white glyph + 1px #1a1c2c outline
+    apple/assets/fonts/font16o.png  18x18 cells, 2x glyph shaded white -> #c8d0e0
                                      in three bands + 1px #1a1c2c outline
 and copies OFL.txt next to them.
 """
@@ -26,7 +26,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "art" / "fonts-src"
-OUT = ROOT / "public" / "assets" / "fonts"
+OUT = ROOT / "apple" / "assets" / "fonts"
 PREVIEW = ROOT / ".amp" / "in" / "orb-backup" / "preview"
 CHARS = "".join(chr(c) for c in range(32, 127))
 PER_ROW = 16

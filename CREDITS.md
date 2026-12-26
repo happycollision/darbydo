@@ -16,7 +16,9 @@ All music by **Drozerix** - Released to Public Domain
 
 From Drozerix's profile: *"Feel free to use my music in whatever (PC game, video, program etc.)"*
 
-Sound effects are synthesized in the browser at runtime by `src/audio/Sfx.ts`; there are no sound files.
+The tunes are the tracker modules in `art/music/`, rendered to `apple/Audio/music/` by `tools/audio/render-music.sh`.
+
+Sound effects are synthesized from the recipes in `tools/audio/sfx-recipes.ts` and rendered to `apple/Audio/sfx/` by `tools/audio/render-sfx.sh`.
 
 ## Environment Art
 
@@ -34,14 +36,12 @@ Only the artwork from these packs is used. The demo music bundled with some Sunn
 
 ## Font
 
-[Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P), Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P". Licensed under the [SIL Open Font License 1.1](https://openfontlicense.org/); the full text is in `public/assets/fonts/OFL.txt`. `tools/art/fonts.py` rasterises it into the game's bitmap font sheets.
+[Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P), Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P". Licensed under the [SIL Open Font License 1.1](https://openfontlicense.org/); the full text is in `apple/assets/fonts/OFL.txt`. `tools/art/fonts.py` rasterises it into the game's bitmap font sheets.
 
 ## Character Art
 
 The heroes, letter robot, gorilla boss, pickups, exit gate, title logo and app icon were generated with an AI image model as high-resolution pixel-art images (`art/raw/`) and converted to true 1:1 pixel art by this repository's `tools/art/build.py`. The small UI sprites (bullets, sparks, hearts, letter slots, buttons) were drawn by hand as ASCII grids in `tools/art/handmade.py`.
 
-## Libraries
+## Tools
 
-- [Phaser 3](https://phaser.io/) - HTML5 game framework
-- [chiptune3](https://github.com/DrSnuggles/chiptune) - ES6 module with AudioWorklet for playing tracker music
-- [libopenmpt](https://lib.openmpt.org/libopenmpt/) - Cross-platform C++ and C library to decode tracked music files
+- [libopenmpt](https://lib.openmpt.org/libopenmpt/), through ffmpeg, decodes the tracker modules when the music files are rendered. The apps themselves use no third-party libraries.
